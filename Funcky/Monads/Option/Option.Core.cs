@@ -4,6 +4,9 @@ using Funcky.CodeAnalysis;
 
 namespace Funcky.Monads;
 
+#if JSON_CONVERTER_OPEN_GENERIC
+[System.Text.Json.Serialization.JsonConverter(typeof(OptionJsonConverter<>))]
+#endif
 public readonly partial struct Option<TItem> : IOption
     where TItem : notnull
 {

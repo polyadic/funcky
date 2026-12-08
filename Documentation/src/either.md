@@ -146,6 +146,22 @@ var (errors, orders) = orderRequests
 There is also an overload that takes the selector directly, so the `Select` above can be folded into the
 `Partition` call, and overloads that take a result selector receiving both lists.
 
+## Serializing to JSON
+
+System.Text.Json writes an either as an object with one property named after the side. On .NET 11 nothing has to be
+registered; on older frameworks register the converter as described for [Option](./option.md#serializing-to-json).
+
+```cs
+JsonSerializer.Serialize(Either<string, int>.Left("not found")); // {"Left":"not found"}
+JsonSerializer.Serialize(Either<string, int>.Right(42));         // {"Right":42}
+```
+
+The side is always explicit, so `Either<int, int>` reads back correctly too. The property names follow the options'
+`PropertyNamingPolicy` (`JsonSerializerDefaults.Web` writes `left` and `right`) and honour
+`PropertyNameCaseInsensitive` when reading. Anything other than an object with exactly one of the two properties
+throws a `JsonException`. With a source generated context, list both payload types in it, as described for
+[Option](./option.md#serializing-to-json).
+
 ## Where to go next
 
 * [Option Monad](./option.md) explains the common API in more depth.

@@ -95,6 +95,24 @@ A project that still references System.Linq.Async 5 or 6 next to Funcky.Async 2.
 `System.Linq.AsyncEnumerable`. Upgrade that reference to System.Linq.Async 7, which forwards to the same package, or
 drop it. A project that cannot stays on Funcky.Async 1.x, which receives no new features.
 
+### JSON serialization
+
+`Option<T>`, `Either<L, R>` and `Result<T>` now have System.Text.Json converters that work with reflection, a source
+generated `JsonSerializerContext` and native AOT. On .NET 11 the types carry them, so they serialize without any
+registration. On older frameworks register them, as described for [Option](./option.md#serializing-to-json). Check
+what you send over the wire:
+
+* **`Option<T>`** keeps its format: `Some` writes the value, `None` writes `null`. If you registered
+  `OptionJsonConverter` you can keep the registration (on .NET 11 you can also remove it). If you did not, your JSON
+  on .NET 11 changes from `{}` to the value.
+* **`Either<L, R>`** writes `{"Left":…}` or `{"Right":…}` instead of `{}`.
+* **`Result<T>`** writes `{"Ok":…}` or `{"Error":{"Type":"…","Message":"…"}}` instead of `{}`. Reading an error gives
+  a [`DeserializedException`](./result.md#serializing-to-json), never the original exception type.
+
+The property names follow `PropertyNamingPolicy`, so `JsonSerializerDefaults.Web` writes `left`, `ok`, `error` and so
+on. A source generated context needs the payload types as well, for example `[JsonSerializable(typeof(int))]` next to
+the type holding an `Option<int>`.
+
 ### Analyzer rules
 
 Funcky.Analyzers 3.0.0 retires [λ1202](./analyzer-rules/analyzer-rules.md#removed-rules) and λ1203, because the forms

@@ -219,6 +219,49 @@ IEnumerable<int> items = option.ToEnumerable(); // Some(x) -> [x], None -> []
 `ToNullable` is the right tool at an API boundary. Inside your own code prefer to keep the option;
 [λ1008](./analyzer-rules/λ1008.md) will flag a `Match` that re-implements it.
 
+#### Serializing to JSON
+
+JSON is a boundary too, and the option already speaks its language: System.Text.Json writes `Some(x)` as `x` and
+`None` as `null`, and reads them back the same way. A missing property reads as `None`. On .NET 11 nothing has to be
+registered.
+
+```cs
+record MedicalId(string BloodType, Option<Person> EmergencyContact);
+
+JsonSerializer.Serialize(new MedicalId("B-", Option<Person>.None));
+// {"BloodType":"B-","EmergencyContact":null}
+```
+
+The converter also works with a source generated `JsonSerializerContext`. List the payload type in the context as
+well, because the generator does not look inside the option:
+
+```cs
+[JsonSerializable(typeof(MedicalId))]
+[JsonSerializable(typeof(Person))]
+partial class AppJsonContext : JsonSerializerContext;
+```
+
+Before .NET 11 the types carry no converter, because an attribute could only name a factory that creates generic
+types at runtime, which native AOT cannot do. Register the converters yourself there. With reflection, add the
+factories once; with a source generated context, name a closed converter per payload type, which also works with
+native AOT:
+
+```cs
+var options = new JsonSerializerOptions
+{
+    Converters = { new OptionJsonConverter(), new EitherJsonConverter(), new ResultJsonConverter() },
+};
+
+[JsonSourceGenerationOptions(Converters = [typeof(OptionJsonConverter<Person>)])]
+[JsonSerializable(typeof(MedicalId))]
+[JsonSerializable(typeof(Person))]
+partial class AppJsonContext : JsonSerializerContext;
+```
+
+Because `Some(None)` and `None` both write `null`, an `Option<Option<T>>` does not survive a round trip.
+[`Either`](./either.md#serializing-to-json) and [`Result`](./result.md#serializing-to-json) use an object with one
+property instead.
+
 ### 8. `TryGetValue`, only where the language forces you
 
 There is one escape hatch, `TryGetValue(out var value)`, and the built-in analyzer [λ0001](./analyzer-rules/λ0001.md)

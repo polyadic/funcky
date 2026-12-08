@@ -16,6 +16,29 @@ Funcky.Extensions.StringExtensions.extension(string!).LastIndexOfOrNone(System.T
 Funcky.Extensions.StringExtensions.extension(string!).LastIndexOfOrNone(System.Text.Rune value, int startIndex, int count, System.StringComparison comparisonType) -> Funcky.Monads.Option<int>
 Funcky.Extensions.StringExtensions.extension(string!).LastIndexOfOrNone(System.Text.Rune value, int startIndex, System.StringComparison comparisonType) -> Funcky.Monads.Option<int>
 Funcky.Extensions.StringExtensions.extension(string!).LastIndexOfOrNone(System.Text.Rune value, System.StringComparison comparisonType) -> Funcky.Monads.Option<int>
+Funcky.Monads.DeserializedException
+Funcky.Monads.DeserializedException.DeserializedException(string! typeName, string! message) -> void
+Funcky.Monads.DeserializedException.TypeName.get -> string!
+Funcky.Monads.EitherJsonConverter
+Funcky.Monads.EitherJsonConverter.EitherJsonConverter() -> void
+Funcky.Monads.EitherJsonConverter<TLeft, TRight>
+Funcky.Monads.EitherJsonConverter<TLeft, TRight>.EitherJsonConverter() -> void
+Funcky.Monads.OptionJsonConverter<TItem>
+Funcky.Monads.OptionJsonConverter<TItem>.OptionJsonConverter() -> void
+Funcky.Monads.ResultJsonConverter
+Funcky.Monads.ResultJsonConverter.ResultJsonConverter() -> void
+Funcky.Monads.ResultJsonConverter<TValidResult>
+Funcky.Monads.ResultJsonConverter<TValidResult>.ResultJsonConverter() -> void
+override Funcky.Monads.EitherJsonConverter.CanConvert(System.Type! typeToConvert) -> bool
+override Funcky.Monads.EitherJsonConverter.CreateConverter(System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.Serialization.JsonConverter!
+override Funcky.Monads.EitherJsonConverter<TLeft, TRight>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Either<TLeft, TRight>
+override Funcky.Monads.EitherJsonConverter<TLeft, TRight>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Either<TLeft, TRight> value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Funcky.Monads.OptionJsonConverter<TItem>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Option<TItem>
+override Funcky.Monads.OptionJsonConverter<TItem>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Option<TItem> value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Funcky.Monads.ResultJsonConverter.CanConvert(System.Type! typeToConvert) -> bool
+override Funcky.Monads.ResultJsonConverter.CreateConverter(System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.Serialization.JsonConverter!
+override Funcky.Monads.ResultJsonConverter<TValidResult>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Result<TValidResult>
+override Funcky.Monads.ResultJsonConverter<TValidResult>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Result<TValidResult> value, System.Text.Json.JsonSerializerOptions! options) -> void
 static Funcky.Extensions.BigIntegerParseExtensions.extension(System.Numerics.BigInteger).ParseOrNone(System.ReadOnlySpan<byte> candidate) -> Funcky.Monads.Option<System.Numerics.BigInteger>
 static Funcky.Extensions.BigIntegerParseExtensions.extension(System.Numerics.BigInteger).ParseOrNone(System.ReadOnlySpan<byte> candidate, System.Globalization.NumberStyles style, System.IFormatProvider? provider) -> Funcky.Monads.Option<System.Numerics.BigInteger>
 static Funcky.Extensions.BigIntegerParseExtensions.extension(System.Numerics.BigInteger).ParseOrNone(System.ReadOnlySpan<byte> candidate, System.IFormatProvider? provider) -> Funcky.Monads.Option<System.Numerics.BigInteger>

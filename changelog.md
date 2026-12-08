@@ -59,6 +59,22 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   generated `Match` with a `switch` expression over the cases, which the compiler checks for exhaustiveness. The final
   1.2.x version of the generator stays on NuGet for the 3.x line and receives no further changes. Details in
   [#900](https://github.com/polyadic/funcky/issues/900).
+* Breaking: `Option<T>`, `Either<L, R>` and `Result<T>` get System.Text.Json converters that also work with the source
+  generator and native AOT. On `net11.0` each type carries its converter through a `[JsonConverter]` attribute, so it
+  serializes without any registration. `Option<T>` keeps its format (`Some` writes the value, `None` writes `null`), so
+  it changes only where no converter was registered: such projects got `{}` until now. `Either` writes `{"Left":…}` or
+  `{"Right":…}` and `Result` writes `{"Ok":…}` or `{"Error":{"Type":"System.InvalidOperationException","Message":"…"}}`;
+  both used to write `{}`. The property names follow the options' `PropertyNamingPolicy`. Reading an error gives a
+  result holding the new `DeserializedException`, which carries the type name and the message; the original exception
+  type is never instantiated from JSON. New public converters: `OptionJsonConverter<T>`, `EitherJsonConverter` and
+  `EitherJsonConverter<L, R>`, `ResultJsonConverter` and `ResultJsonConverter<T>`; `OptionJsonConverter` stays for
+  existing registrations. A source generated context must list the payload types too (`[JsonSerializable(typeof(int))]`
+  for an `Option<int>`). The older assets carry no attribute, because before .NET 11 an attribute can only name a
+  converter factory, which instantiates generics at runtime and would put a native AOT warning on every use of the
+  types: register the factories there, or the closed generic converters where native AOT is used.
+* Fix: the built-in analyzer λ1009 no longer reports `default(...)` in generated code. The System.Text.Json source
+  generator of .NET 8 writes `default(...)` into the metadata of every constructor parameter, so a positional record
+  with an `Either` or a `Result` in a source generated context did not compile.
 * Funcky and Funcky.Async add a `net11.0` asset and are built with the .NET 11 SDK (release candidate 3 while .NET 11
   is in preview). The `net11.0` asset of Funcky.Async only forwards to Funcky, like the `net10.0` one. No target
   framework is removed in this step; see `SupportPolicy.md` for the frameworks Funcky 4 drops.

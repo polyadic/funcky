@@ -17,6 +17,9 @@ namespace Funcky.Monads;
 /// Any attempt to perform actions on such a value will throw a <see cref="NotSupportedException"/>.
 /// </remarks>
 [NonDefaultable]
+#if JSON_CONVERTER_OPEN_GENERIC
+[System.Text.Json.Serialization.JsonConverter(typeof(ResultJsonConverter<>))]
+#endif
 public readonly partial struct Result<TValidResult> : IEquatable<Result<TValidResult>>
     where TValidResult : notnull
 {

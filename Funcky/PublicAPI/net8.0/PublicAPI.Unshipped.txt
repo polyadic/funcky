@@ -4,6 +4,15 @@
 *REMOVED*static Funcky.Monads.Option.FromBoolean<TItem>(bool boolean, TItem item) -> Funcky.Monads.Option<TItem>
 *REMOVED*Funcky.Monads.Result<TValidResult>.Match<TMatchResult>(System.Func<TValidResult, TMatchResult>! ok, System.Func<System.Exception!, TMatchResult>! error) -> TMatchResult
 *REMOVED*Funcky.Monads.Result<TValidResult>.Switch(System.Action<TValidResult>! ok, System.Action<System.Exception!>! error) -> void
+Funcky.Monads.DeserializedException
+Funcky.Monads.DeserializedException.DeserializedException(string! typeName, string! message) -> void
+Funcky.Monads.DeserializedException.TypeName.get -> string!
+Funcky.Monads.EitherJsonConverter
+Funcky.Monads.EitherJsonConverter.EitherJsonConverter() -> void
+Funcky.Monads.EitherJsonConverter<TLeft, TRight>
+Funcky.Monads.EitherJsonConverter<TLeft, TRight>.EitherJsonConverter() -> void
+Funcky.Monads.OptionJsonConverter<TItem>
+Funcky.Monads.OptionJsonConverter<TItem>.OptionJsonConverter() -> void
 Funcky.Monads.Result<TValidResult>.Match<TMatchResult>(System.Func<System.Exception!, TMatchResult>! error, System.Func<TValidResult, TMatchResult>! ok) -> TMatchResult
 Funcky.Monads.Result<TValidResult>.Switch(System.Action<System.Exception!>! error, System.Action<TValidResult>! ok) -> void
 *REMOVED*Funcky.Sequence
@@ -22,3 +31,17 @@ Funcky.Monads.Result<TValidResult>.Switch(System.Action<System.Exception!>! erro
 *REMOVED*static Funcky.Sequence.Successors<TResult>(Funcky.Monads.Option<TResult> first, System.Func<TResult, TResult>! successor) -> System.Collections.Generic.IEnumerable<TResult>!
 *REMOVED*static Funcky.Sequence.Successors<TResult>(TResult first, System.Func<TResult, Funcky.Monads.Option<TResult>>! successor) -> System.Collections.Generic.IEnumerable<TResult>!
 *REMOVED*static Funcky.Sequence.Successors<TResult>(TResult first, System.Func<TResult, TResult>! successor) -> System.Collections.Generic.IEnumerable<TResult>!
+Funcky.Monads.ResultJsonConverter
+Funcky.Monads.ResultJsonConverter.ResultJsonConverter() -> void
+Funcky.Monads.ResultJsonConverter<TValidResult>
+Funcky.Monads.ResultJsonConverter<TValidResult>.ResultJsonConverter() -> void
+override Funcky.Monads.EitherJsonConverter.CanConvert(System.Type! typeToConvert) -> bool
+override Funcky.Monads.EitherJsonConverter.CreateConverter(System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.Serialization.JsonConverter!
+override Funcky.Monads.EitherJsonConverter<TLeft, TRight>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Either<TLeft, TRight>
+override Funcky.Monads.EitherJsonConverter<TLeft, TRight>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Either<TLeft, TRight> value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Funcky.Monads.OptionJsonConverter<TItem>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Option<TItem>
+override Funcky.Monads.OptionJsonConverter<TItem>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Option<TItem> value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Funcky.Monads.ResultJsonConverter.CanConvert(System.Type! typeToConvert) -> bool
+override Funcky.Monads.ResultJsonConverter.CreateConverter(System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.Serialization.JsonConverter!
+override Funcky.Monads.ResultJsonConverter<TValidResult>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Result<TValidResult>
+override Funcky.Monads.ResultJsonConverter<TValidResult>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Result<TValidResult> value, System.Text.Json.JsonSerializerOptions! options) -> void

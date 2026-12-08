@@ -187,6 +187,35 @@ lists as separate parameters.
 for `Lazy<T>`, `Reader<E, T>` and `IEnumerable<T>`. The same operations exist in the other direction on
 `Option<T>`, so `Option<Result<T>>.Sequence()` gives you a `Result<Option<T>>`.
 
+## Serializing to JSON
+
+System.Text.Json writes a result as an object with an `Ok` or an `Error` property. On .NET 11 nothing has to be
+registered; on older frameworks register the converter as described for [Option](./option.md#serializing-to-json). The
+error is written as the exception's type name and message:
+
+```cs
+JsonSerializer.Serialize(Result.Ok(42));
+// {"Ok":42}
+
+JsonSerializer.Serialize(Result<int>.Error(new InvalidOperationException("boom")));
+// {"Error":{"Type":"System.InvalidOperationException","Message":"boom"}}
+```
+
+Reading an error back gives a result holding a `DeserializedException` with the original `TypeName` and `Message`.
+The original exception type is never created from JSON: letting the input pick a type to instantiate would let it pick
+which code runs. Writing a `DeserializedException` writes its `TypeName` again, so the JSON stays the same across any
+number of round trips. Unknown properties of the error object are ignored, so other services may add their own.
+
+```cs
+var result = JsonSerializer.Deserialize<Result<int>>(json);
+result.Switch(
+    error: error => logger.LogWarning("{Type}: {Message}", ((DeserializedException)error).TypeName, error.Message),
+    ok: value => Use(value));
+```
+
+The property names follow `PropertyNamingPolicy`, and a source generated context needs the payload type as well, as
+described for [Option](./option.md#serializing-to-json).
+
 ## Where to go next
 
 * [Option Monad](./option.md) explains the common API in more depth; everything there applies here too.
