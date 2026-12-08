@@ -124,6 +124,22 @@ IActionResult response = PlaceOrder(customerId, productId, quantity).Match(
 [λ1005](./analyzer-rules/λ1005.md) to [λ1007](./analyzer-rules/λ1007.md) flag `Match` calls that should have been
 `GetOrElse` or `OrElse`.
 
+A result is also a union of its value and `Exception`, so a `switch` expression works too, and the compiler checks
+that both cases are handled. Because the error case is a plain exception, you can match on its type right away:
+
+```cs
+IActionResult response = PlaceOrder(customerId, productId, quantity) switch
+{
+    Order order => Created(order),
+    OutOfStockException outOfStock => Conflict(outOfStock.Message),
+    Exception exception => BadRequest(exception.Message),
+};
+```
+
+The union also converts both cases: `Result<Order> result = order;` and `Result<Order> failed = exception;`. The second
+sets the exception's stack trace, as `Result<T>.Error` does. For a `Result<Exception>` a type pattern cannot tell the
+cases apart and always tests the value; use `Match` there.
+
 ### `GetOrThrow`
 
 `Result<T>` is often the right type inside your code and the wrong type at the edge, for example in a

@@ -46,10 +46,25 @@ Either<OrderError, Order> alsoRight = order;                    // implicit conv
 Either<OrderError, Order> viaReturn = Either<OrderError>.Return(order);
 
 Either<OrderError, Order> left = Either<OrderError, Order>.Left(new OutOfStock(productId, available: 0));
+Either<OrderError, Order> alsoLeft = new OutOfStock(productId, available: 0); // implicit conversion from L
 ```
 
-Both type parameters are constrained to `notnull`. There is no implicit conversion from `L`, because an
-`Either<string, string>` would be ambiguous, and because constructing the failure case explicitly is a feature.
+Both type parameters are constrained to `notnull`. An either is a union of its two sides, so a value of either type
+converts to it. When both sides have the same type, as in `Either<string, string>`, the conversion would be
+ambiguous and is a compile error, so such an either is always built with `Left` or `Right`.
+
+The union also lets a `switch` expression name the sides; the compiler checks that both are handled:
+
+```cs
+string message = PlaceOrder(customerId, productId, quantity) switch
+{
+    OrderError error => $"Failed: {error}",
+    Order order => $"Placed {order.Id}",
+};
+```
+
+When both sides have the same type, a type pattern cannot tell them apart and always tests the left side. Use
+`Match` for such an either.
 
 `Either<L, R>` has no valid `default`. The struct is marked `[NonDefaultable]`, [λ1009](./analyzer-rules/λ1009.md)
 built into the `Funcky` package reports an error for `default(Either<…>)`, and any operation on such a value throws `NotSupportedException` at runtime.

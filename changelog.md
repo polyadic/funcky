@@ -72,6 +72,16 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   for an `Option<int>`). The older assets carry no attribute, because before .NET 11 an attribute can only name a
   converter factory, which instantiates generics at runtime and would put a native AOT warning on every use of the
   types: register the factories there, or the closed generic converters where native AOT is used.
+* Breaking: `Option<T>`, `Either<L, R>` and `Result<T>` are unions for C# 15 (`[Union]` with a nested
+  `IUnionMembers` provider interface; the attribute is polyfilled below .NET 11). A `switch` names their cases and is
+  checked for exhaustiveness: `option switch { int n => …, None => … }`, `either switch { string l => …, int r => … }`,
+  `result switch { int v => …, Exception e => … }`. Matching goes through non-boxing members and does not allocate,
+  even in generic code. The structs keep their layout and size, and the members the compiler uses are implemented
+  explicitly. New: the case type `None`, and union conversions from a left value to `Either` and from an `Exception` to
+  `Result` (setting its stack trace like `Result<T>.Error`). Breaking in rare code: `Equals(null)` on a `Result` or on
+  an `Either` with a reference-type side binds to the typed overload through these conversions and throws; a type
+  pattern for the union's own type (`option is Option<int>`) is CS8121; for `Either<T, T>` and `Result<Exception>` a
+  type pattern always tests the first case.
 * Fix: the built-in analyzer λ1009 no longer reports `default(...)` in generated code. The System.Text.Json source
   generator of .NET 8 writes `default(...)` into the metadata of every constructor parameter, so a positional record
   with an `Either` or a `Result` in a source generated context did not compile.

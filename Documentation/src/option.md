@@ -180,6 +180,25 @@ When the `some` branch just wraps the value again, you wanted `OrElse` or `Selec
 Always name the arguments (`none:`, `some:`). Both are functions of a similar shape and swapping them compiles.
 [λ1003](./analyzer-rules/λ1003.md) enforces this.
 
+#### Or with a `switch`
+
+An option is also a union of its item and the case type `None`, so a `switch` expression can name both cases. The
+compiler checks that it is exhaustive, so there is no discard arm, and a forgotten case is warning CS8509:
+
+```cs
+string message = "42".ParseInt32OrNone() switch
+{
+    int n => $"You entered {n}",
+    None => "That was not a number",
+};
+```
+
+The same goes for `is`: `option is int n` tests for a value and `option is None` for the empty case. Matching does
+not allocate, not even in code that is generic over the item type. Prefer a `switch` where its arms are as short as
+the `Match` lambdas would be, or where you want to combine the case with other patterns (`int n when n > 0`). The
+older list pattern `option is [var n]` keeps working. A union needs C# 15, but it works on every target framework:
+on frameworks older than .NET 11, Funcky ships the attribute the compiler looks for.
+
 ### 6. Perform side effects with `Switch`, `AndThen` and `Inspect`
 
 Functional code tries to push side effects to the edges, but eventually something has to be printed or written.

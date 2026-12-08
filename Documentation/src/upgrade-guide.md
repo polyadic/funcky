@@ -95,6 +95,26 @@ A project that still references System.Linq.Async 5 or 6 next to Funcky.Async 2.
 `System.Linq.AsyncEnumerable`. Upgrade that reference to System.Linq.Async 7, which forwards to the same package, or
 drop it. A project that cannot stays on Funcky.Async 1.x, which receives no new features.
 
+### Option, Either and Result are unions
+
+With C# 15 the three monads are unions, so a `switch` can name their cases and is checked for exhaustiveness:
+`option switch { int n => …, None => … }`, `either switch { string left => …, int right => … }` and
+`result switch { int value => …, Exception error => … }`. They stay structs with the same size, and nothing new
+allocates. Most code keeps compiling unchanged. Watch for these changes:
+
+* **New conversions.** A left value converts to an `Either` (`Either<string, int> e = "oops";`) and an exception
+  converts to a `Result` (`Result<int> r = exception;`). Overload resolution can now pick these conversions. In
+  particular, `result.Equals(null)` and `either.Equals(null)` now bind to `Equals(Result<T>)` or `Equals(Either<L, R>)` and
+  throw `ArgumentNullException`. Nullable analysis reports it as CS8625. Write `Equals((object?)null)` if you really
+  mean it.
+* **Type patterns test the cases.** `option is Option<int>` on a value whose static type is already `Option<int>` is
+  the error CS8121 now, because `Option<int>` is not a case of itself. Drop such a test, it was always true. On an
+  `object`, `value is Option<int>` still tests the type.
+* **Identical cases.** For an `Either<T, T>` or a `Result<Exception>` a type pattern always tests the first case. Use
+  `Match` there.
+* **A new type `None`** in `Funcky.Monads` is the empty case of an option. It can clash with a type of the same name
+  in your code. Qualify one of them if that happens.
+
 ### JSON serialization
 
 `Option<T>`, `Either<L, R>` and `Result<T>` now have System.Text.Json converters that work with reflection, a source

@@ -65,6 +65,6 @@ public sealed partial class ResultTest
         var result = Result.Ok(42);
 
         Assert.False(result.Equals((object)42));
-        Assert.False(result.Equals(null));
+        Assert.False(result.Equals((object?)null));
     }
 }

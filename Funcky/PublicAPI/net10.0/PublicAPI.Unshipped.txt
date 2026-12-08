@@ -123,12 +123,36 @@
 Funcky.Monads.DeserializedException
 Funcky.Monads.DeserializedException.DeserializedException(string! typeName, string! message) -> void
 Funcky.Monads.DeserializedException.TypeName.get -> string!
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Create(TLeft left) -> Funcky.Monads.Either<TLeft, TRight>
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Create(TRight right) -> Funcky.Monads.Either<TLeft, TRight>
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.HasValue.get -> bool
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.TryGetValue(out TLeft? left) -> bool
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.TryGetValue(out TRight? right) -> bool
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Value.get -> object?
 Funcky.Monads.EitherJsonConverter
 Funcky.Monads.EitherJsonConverter.EitherJsonConverter() -> void
 Funcky.Monads.EitherJsonConverter<TLeft, TRight>
 Funcky.Monads.EitherJsonConverter<TLeft, TRight>.EitherJsonConverter() -> void
+Funcky.Monads.None
+Funcky.Monads.None.Equals(Funcky.Monads.None other) -> bool
+Funcky.Monads.None.None() -> void
+Funcky.Monads.Option<TItem>.IUnionMembers
+Funcky.Monads.Option<TItem>.IUnionMembers.Create(Funcky.Monads.None none) -> Funcky.Monads.Option<TItem>
+Funcky.Monads.Option<TItem>.IUnionMembers.Create(TItem item) -> Funcky.Monads.Option<TItem>
+Funcky.Monads.Option<TItem>.IUnionMembers.HasValue.get -> bool
+Funcky.Monads.Option<TItem>.IUnionMembers.TryGetValue(out Funcky.Monads.None none) -> bool
+Funcky.Monads.Option<TItem>.IUnionMembers.TryGetValue(out TItem? item) -> bool
+Funcky.Monads.Option<TItem>.IUnionMembers.Value.get -> object?
 Funcky.Monads.OptionJsonConverter<TItem>
 Funcky.Monads.OptionJsonConverter<TItem>.OptionJsonConverter() -> void
+Funcky.Monads.Result<TValidResult>.IUnionMembers
+Funcky.Monads.Result<TValidResult>.IUnionMembers.Create(System.Exception! error) -> Funcky.Monads.Result<TValidResult>
+Funcky.Monads.Result<TValidResult>.IUnionMembers.Create(TValidResult result) -> Funcky.Monads.Result<TValidResult>
+Funcky.Monads.Result<TValidResult>.IUnionMembers.HasValue.get -> bool
+Funcky.Monads.Result<TValidResult>.IUnionMembers.TryGetValue(out System.Exception? error) -> bool
+Funcky.Monads.Result<TValidResult>.IUnionMembers.TryGetValue(out TValidResult? result) -> bool
+Funcky.Monads.Result<TValidResult>.IUnionMembers.Value.get -> object?
 Funcky.Monads.Result<TValidResult>.Match<TMatchResult>(System.Func<System.Exception!, TMatchResult>! error, System.Func<TValidResult, TMatchResult>! ok) -> TMatchResult
 Funcky.Monads.Result<TValidResult>.Switch(System.Action<System.Exception!>! error, System.Action<TValidResult>! ok) -> void
 *REMOVED*Funcky.Sequence
@@ -155,9 +179,14 @@ override Funcky.Monads.EitherJsonConverter.CanConvert(System.Type! typeToConvert
 override Funcky.Monads.EitherJsonConverter.CreateConverter(System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.Serialization.JsonConverter!
 override Funcky.Monads.EitherJsonConverter<TLeft, TRight>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Either<TLeft, TRight>
 override Funcky.Monads.EitherJsonConverter<TLeft, TRight>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Either<TLeft, TRight> value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Funcky.Monads.None.Equals(object? obj) -> bool
+override Funcky.Monads.None.GetHashCode() -> int
+override Funcky.Monads.None.ToString() -> string!
 override Funcky.Monads.OptionJsonConverter<TItem>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Option<TItem>
 override Funcky.Monads.OptionJsonConverter<TItem>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Option<TItem> value, System.Text.Json.JsonSerializerOptions! options) -> void
 override Funcky.Monads.ResultJsonConverter.CanConvert(System.Type! typeToConvert) -> bool
 override Funcky.Monads.ResultJsonConverter.CreateConverter(System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.Serialization.JsonConverter!
 override Funcky.Monads.ResultJsonConverter<TValidResult>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Result<TValidResult>
 override Funcky.Monads.ResultJsonConverter<TValidResult>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Result<TValidResult> value, System.Text.Json.JsonSerializerOptions! options) -> void
+static Funcky.Monads.None.operator !=(Funcky.Monads.None left, Funcky.Monads.None right) -> bool
+static Funcky.Monads.None.operator ==(Funcky.Monads.None left, Funcky.Monads.None right) -> bool
