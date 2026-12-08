@@ -17,10 +17,9 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-dotnet@v4
-      name: Install .NET SDK 11.0 (release candidate)
+      name: 'Install .NET SDK 11.0'
       with:
         dotnet-version: '11.0.x'
-        dotnet-quality: 'preview'
     - name: Compute version suffix
       id: version
       # main -> nightly.20261030.12, spike/traits -> spike-traits.20261030.12 (a prerelease label allows letters, digits, hyphens and dots)
