@@ -1,13 +1,10 @@
-import { promisify } from 'util';
 import { basename, extname, dirname, join as joinPath } from 'path';
 import { promises as fs } from 'fs';
 import { parseMarbleDiagramSpecification } from '@swirly/parser';
 import { lightStyles } from '@swirly/theme-default-light';
 import { darkStyles } from '@swirly/theme-default-dark';
 import { renderMarbleDiagram } from '@swirly/renderer-node';
-import globWithCallback from 'glob';
-
-const glob = promisify(globWithCallback);
+import { glob } from 'glob';
 
 const inputFiles = await glob("src/**/*.swirly");
 
