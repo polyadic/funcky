@@ -9,7 +9,8 @@ internal static class JsonTestOptions
 
     public static JsonSerializerOptions Web { get; } = WithConverters(new JsonSerializerOptions(JsonSerializerDefaults.Web));
 
-    private static JsonSerializerOptions WithConverters(JsonSerializerOptions options)
+    /// <summary>Registers the converters on <paramref name="options"/> where the framework needs it.</summary>
+    public static JsonSerializerOptions WithConverters(JsonSerializerOptions options)
     {
 #if !JSON_CONVERTER_OPEN_GENERIC
         options.Converters.Add(new OptionJsonConverter());
