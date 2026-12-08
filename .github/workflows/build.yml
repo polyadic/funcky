@@ -22,10 +22,9 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-dotnet@v4
-      name: Install .NET SDK 11.0 (release candidate)
+      name: 'Install .NET SDK 11.0'
       with:
         dotnet-version: '11.0.x'
-        dotnet-quality: 'preview'
     - uses: actions/setup-dotnet@v4
       name: 'Install .NET SDK 10.0'
       with:
@@ -55,10 +54,9 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-dotnet@v4
-      name: Install .NET SDK 11.0 (release candidate)
+      name: 'Install .NET SDK 11.0'
       with:
         dotnet-version: '11.0.x'
-        dotnet-quality: 'preview'
     # Building the analyzers (the code fix projects in particular) for the linux runtime
     # results in some super-old System.* packages with vulnerabilities being pulled in.
     # Our analyzers don't do anything wrt. trimming and AOT so it's safe to disable them.
@@ -73,10 +71,9 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-dotnet@v4
-      name: Install .NET SDK 11.0 (release candidate)
+      name: 'Install .NET SDK 11.0'
       with:
         dotnet-version: '11.0.x'
-        dotnet-quality: 'preview'
     - name: Generate NuGet Packages
       run: dotnet pack --configuration Release --output nupkg
     - uses: actions/upload-artifact@v4
