@@ -82,6 +82,10 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   an `Either` with a reference-type side binds to the typed overload through these conversions and throws; a type
   pattern for the union's own type (`option is Option<int>`) is CS8121; for `Either<T, T>` and `Result<Exception>` a
   type pattern always tests the first case.
+* Performance: `Select` and `SelectMany` of `Option<T>`, `Either<L, R>` and `Result<T>` no longer allocate. They
+  went through `Match` with a lambda that captured the selector, which cost a closure and a delegate (80 bytes for an
+  `Option.Select`) on every call, so a query expression over options allocated on every step. They branch on the state
+  directly now; behavior, including the `NotSupportedException` for a `default` `Either` or `Result`, is unchanged.
 * Fix: the built-in analyzer λ1009 no longer reports `default(...)` in generated code. The System.Text.Json source
   generator of .NET 8 writes `default(...)` into the metadata of every constructor parameter, so a positional record
   with an `Either` or a `Result` in a source generated context did not compile.
