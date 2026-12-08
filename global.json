@@ -1,7 +1,6 @@
 {
     "sdk": {
         "version": "11.0.100",
-        "rollForward": "feature",
-        "allowPrerelease": true
+        "rollForward": "feature"
     }
 }
