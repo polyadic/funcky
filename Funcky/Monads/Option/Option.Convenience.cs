@@ -6,6 +6,10 @@ public readonly partial struct Option<TItem>
     public static implicit operator Option<TItem>(TItem item)
         => Option.Some(item);
 
+    /// <summary>Converts the empty case to an empty option, so <c>Option.None</c> works for any item type, also on compilers without union support.</summary>
+    public static implicit operator Option<TItem>(None none)
+        => default;
+
     [Pure]
     public Option<TItem> Where(Func<TItem, bool> predicate)
         => _hasItem && predicate(_item)

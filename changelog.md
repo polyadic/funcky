@@ -86,6 +86,10 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   went through `Match` with a lambda that captured the selector, which cost a closure and a delegate (80 bytes for an
   `Option.Select`) on every call, so a query expression over options allocated on every step. They branch on the state
   directly now; behavior, including the `NotSupportedException` for a `default` `Either` or `Result`, is unchanged.
+* `Option.None` is the empty case without a type argument and converts to an empty option of any item type:
+  `Option<int> x = Option.None;`, `return found ? item : Option.None;`. An implicit conversion from `None` to
+  `Option<T>` makes it work on compilers without union support too. Together with the union conversions this
+  replaces the constructor ideas of #809; collection expressions for options (#760) are not added.
 * Fix: the built-in analyzer λ1009 no longer reports `default(...)` in generated code. The System.Text.Json source
   generator of .NET 8 writes `default(...)` into the metadata of every constructor parameter, so a positional record
   with an `Either` or a `Result` in a source generated context did not compile.

@@ -190,3 +190,5 @@ override Funcky.Monads.ResultJsonConverter<TValidResult>.Read(ref System.Text.Js
 override Funcky.Monads.ResultJsonConverter<TValidResult>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Result<TValidResult> value, System.Text.Json.JsonSerializerOptions! options) -> void
 static Funcky.Monads.None.operator !=(Funcky.Monads.None left, Funcky.Monads.None right) -> bool
 static Funcky.Monads.None.operator ==(Funcky.Monads.None left, Funcky.Monads.None right) -> bool
+static Funcky.Monads.Option.None.get -> Funcky.Monads.None
+static Funcky.Monads.Option<TItem>.implicit operator Funcky.Monads.Option<TItem>(Funcky.Monads.None none) -> Funcky.Monads.Option<TItem>
