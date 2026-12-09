@@ -121,6 +121,43 @@ allocates. Most code keeps compiling unchanged. Watch for these changes:
   with `using static Funcky.Monads.Option;` the name `None` then means both that value and the case type, so a
   `None =>` pattern arm is ambiguous (CS0229). Write `Funcky.Monads.None =>`, or drop the `using static`.
 
+### Adopting the C# 15 patterns
+
+Nothing forces you to touch working code: `Match`, `Switch` and the list pattern `[var n]` keep working. Some places
+read better with the new syntax, though:
+
+* **A `Match` that ends an expression.** When the result of `Match` is assigned or returned, a `switch` expression
+  names the cases by type instead of by parameter name, and the compiler checks that it is exhaustive:
+
+  ```cs
+  // Match
+  string message = "42".ParseInt32OrNone().Match(
+      none: "That was not a number",
+      some: n => $"You entered {n}");
+
+  // switch expression, C# 15
+  string message = "42".ParseInt32OrNone() switch
+  {
+      int n => $"You entered {n}",
+      None => "That was not a number",
+  };
+  ```
+
+  Keep `Match` inside a fluent chain, where the next call would need the `switch` in parentheses, and where an arm
+  is just a method group, such as `ok: Created`.
+* **A cast inside `Match` or `Switch`.** A type pattern can test the error or the left value directly:
+  `case DeserializedException error:` instead of `error => ((DeserializedException)error).TypeName`, and
+  `OutOfStockException outOfStock => …` next to an `Exception exception => …` arm.
+* **`Option<T>.None` where the type is obvious.** `Option.None` converts to any option:
+  `return found ? item : Option.None;` or `Option<Customer> customer = Option.None;`.
+* **Hand-written sum types.** An abstract base with a private constructor, nested derived types and a `Match`
+  method becomes a `closed` class or record and a `switch`, as shown for
+  [Funcky.DiscriminatedUnion](#funckydiscriminatedunion-is-retired) below.
+
+`Match` stays the better choice in four cases: a project compiled with an older language version, an
+`Either<T, T>` or a `Result<Exception>` (a type pattern cannot tell their cases apart), an `Option<object>` (where
+an `object x` arm also catches `None`), and `EitherOrBoth`, which is not a union.
+
 ### JSON serialization
 
 `Option<T>`, `Either<L, R>` and `Result<T>` now have System.Text.Json converters that work with reflection, a source
@@ -145,6 +182,12 @@ Funcky.Analyzers 3.0.0 retires [λ1202](./analyzer-rules/analyzer-rules.md#remov
 they pointed away from no longer exist; their numbers stay reserved. λ1201 stays as an opt-in style rule, because both
 parse forms remain. The C# 14 language gate of the `λ12xx` rules is gone: Funcky 4 assumes the .NET 10 SDK, whose
 compiler always binds the extension forms.
+
+Two rules report again what they missed since 3.8.0, so expect new diagnostics after the upgrade: λ1004 finds
+`JoinToString(string.Empty)` and λ1012 finds `FirstOrDefault` & co. followed by a null check. Both stayed silent
+because the members they look for had become members of extension blocks. The built-in λ1009 no longer reports
+`default(…)` in generated code, so a positional record with an `Either` or a `Result` in a System.Text.Json source
+generated context compiles again.
 
 ### Funcky.DiscriminatedUnion is retired
 
