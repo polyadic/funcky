@@ -238,3 +238,6 @@ static Funcky.Monads.None.operator !=(Funcky.Monads.None left, Funcky.Monads.Non
 static Funcky.Monads.None.operator ==(Funcky.Monads.None left, Funcky.Monads.None right) -> bool
 static Funcky.Monads.Option.None.get -> Funcky.Monads.None
 static Funcky.Monads.Option<TItem>.implicit operator Funcky.Monads.Option<TItem>(Funcky.Monads.None none) -> Funcky.Monads.Option<TItem>
+Funcky.Monads.Either<TLeft, TRight>.DownCast<TResult>(System.Func<TLeft>! failedCast) -> Funcky.Monads.Either<TLeft, TResult>
+Funcky.Monads.Option<TItem>.DownCast<TResult>() -> Funcky.Monads.Option<TResult>
+Funcky.Monads.Result<TValidResult>.DownCast<TResult>() -> Funcky.Monads.Result<TResult>

@@ -134,6 +134,22 @@ overload for a left value that is expensive to construct. Note that the left typ
 so passing a `CustomerNotFound` yields an `Either<CustomerNotFound, …>`; specify the type arguments explicitly or
 use `SelectLeft` when you need the base type.
 
+### `DownCast`
+
+`DownCast` keeps the right value if it has the requested type. Otherwise there is no reason to report, so you
+supply the left value; `failedCast` is only called when the cast fails, and an existing left value passes through
+unchanged:
+
+```cs
+Either<OrderError, Invoice> invoice = LoadDocument(path)
+    .DownCast<Invoice>(failedCast: () => new OrderError.NotAnInvoice(path));
+```
+
+The test is the one of the `is` operator. To downcast the left value, `Flip` first and back afterwards. An upcast
+of either side is a `Select` or `SelectLeft` with an explicit lambda return type:
+`either.Select(object (right) => right)`. The static `DownCast<T>.From(either, failedCast)` and
+`UpCast<T>.From(either)` remain.
+
 ## Working with many eithers
 
 ### `Sequence` and `Traverse`

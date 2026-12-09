@@ -57,6 +57,24 @@ public sealed class MonadAllocationTest
                 select x + y;
         });
 
+    [Fact]
+    public void DownCastBetweenReferenceTypesDoesNotAllocate()
+    {
+        // The values are created once, outside the measured loop.
+        object text = "hello world";
+        var option = Option.Some(text);
+        var result = Result.Ok(text);
+        var either = Either<int, object>.Right(text);
+        AssertNoAllocation(() =>
+        {
+            _ = option.DownCast<string>();
+            _ = option.DownCast<Uri>();
+            _ = result.DownCast<string>();
+            _ = either.DownCast<string>(failedCast: static () => 0);
+            _ = either.DownCast<Uri>(failedCast: static () => 0);
+        });
+    }
+
     private static void AssertNoAllocation(Action action)
     {
         action();
