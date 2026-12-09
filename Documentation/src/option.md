@@ -65,6 +65,11 @@ Option<string> name = user.HasName.Then(() => user.Name);          // the select
 Option<IFormFile> file = request.HasFormContentType.Then(() => request.Form.Files.FirstOrNone()); // flattening
 ```
 
+In a conditional, `Option.None` takes its type from the other branch, so make that branch an option too:
+`found ? Option.Some(item) : Option.None`. With a plain value in the other branch, the conditional gets the type of
+that value if `None` converts to it. For an `item` of type `object` that is `object`: the `None` is boxed, and the
+result converts to `Some(None)` instead of an empty option.
+
 The type parameter is constrained to `notnull`. An `Option<string?>` does not exist, because "absent" is what `None`
 is for. `Option.FromNullable` is the bridge: it maps `null` to `None` and anything else to `Some`.
 

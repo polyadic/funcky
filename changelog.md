@@ -87,9 +87,9 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `Option.Select`) on every call, so a query expression over options allocated on every step. They branch on the state
   directly now; behavior, including the `NotSupportedException` for a `default` `Either` or `Result`, is unchanged.
 * `Option.None` is the empty case without a type argument and converts to an empty option of any item type:
-  `Option<int> x = Option.None;`, `return found ? item : Option.None;`. An implicit conversion from `None` to
-  `Option<T>` makes it work on compilers without union support too. Together with the union conversions this
-  replaces the constructor ideas of #809; collection expressions for options (#760) are not added.
+  `Option<int> x = Option.None;`, `return found ? Option.Some(item) : Option.None;`. An implicit conversion from
+  `None` to `Option<T>` makes it work on compilers without union support too. Together with the union conversions
+  this replaces the constructor ideas of #809; collection expressions for options (#760) are not added.
 * `Option<T>`, `Result<T>` and `Either<L, R>` get a fluent `DownCast<TResult>()` (on `Either` with a `failedCast`
   argument for the left value), so a downcast no longer interrupts a method chain:
   `source.LeftOrNone().DownCast<Exists>().Select(…)`. The cast uses the `is` test, so unlike the static
