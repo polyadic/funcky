@@ -45,6 +45,24 @@ jobs:
     - name: Run Tests
       run: dotnet test --configuration Release --no-build
 
+  xunit-v3-compatibility:
+    name: xUnit.net v3 Compatibility (${{ matrix.xunitV3 }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Funcky.Xunit.v3 accepts xunit.v3 [1.0.1, 5); the floating versions test the newest release of each major.
+        xunitV3: [ '1.*', '2.*', '3.*', '4.*' ]
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-dotnet@v4
+      name: 'Install .NET SDK 11.0'
+      with:
+        dotnet-version: '11.0.x'
+    # dotnet run uses xunit.v3's own in-process runner, so every major runs the same way, independent of VSTest and
+    # Microsoft.Testing.Platform versions.
+    - name: Run Funcky.Xunit.v3 Tests
+      run: dotnet run --project Funcky.Xunit.v3.Test --configuration Release -p:XunitV3Version='${{ matrix.xunitV3 }}' -p:CentralPackageFloatingVersionsEnabled=true
+
   trimming-test:
     name: Trimming and AOT Test
     runs-on: ubuntu-latest

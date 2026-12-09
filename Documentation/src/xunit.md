@@ -41,15 +41,13 @@ What does change between the xunit versions is the test host and the runner, not
 
 | xunit.v3 | Funcky.Xunit.v3                   | Test project runs on           | `dotnet test` with the .NET 10 SDK                                                |
 |----------|-----------------------------------|--------------------------------|-----------------------------------------------------------------------------------|
-| 1.x      | 2.0.0, expected to work           | .NET 6+, .NET Framework 4.7.2+ | VSTest (`xunit.runner.visualstudio`) or Microsoft.Testing.Platform v1             |
-| 2.x      | 2.0.0, expected to work           | .NET 8+, .NET Framework 4.7.2+ | VSTest or Microsoft.Testing.Platform v1                                           |
-| 3.x      | 2.0.0, expected to work           | .NET 8+, .NET Framework 4.7.2+ | VSTest or Microsoft.Testing.Platform v1                                           |
+| 1.x      | 2.0.0, verified                   | .NET 6+, .NET Framework 4.7.2+ | VSTest (`xunit.runner.visualstudio`) or Microsoft.Testing.Platform v1             |
+| 2.x      | 2.0.0, verified                   | .NET 8+, .NET Framework 4.7.2+ | VSTest or Microsoft.Testing.Platform v1                                           |
+| 3.x      | 2.0.0, verified                   | .NET 8+, .NET Framework 4.7.2+ | VSTest or Microsoft.Testing.Platform v1                                           |
 | 4.x      | 2.0.0, verified                   | .NET 8+, .NET Framework 4.7.2+ | Microsoft.Testing.Platform v2; VSTest only with the `xunit.v3.*.mtp-off` packages |
 
-"Verified" means Funcky's own test suite runs green against that version. "Expected to work" means nothing in the
-xunit release notes touches what Funcky uses, but the suite is not run against it yet
-([#1015](https://github.com/polyadic/funcky/issues/1015) tracks a matrix build). The test host column is xunit's
-minimum; Funcky.Xunit.v3 itself targets `netstandard2.0` and `net8.0`.
+"Verified" means that every build runs Funcky.Xunit.v3's test suite against the newest release of that major
+version. The test host column is xunit's minimum; Funcky.Xunit.v3 itself targets `netstandard2.0` and `net8.0`.
 
 If `dotnet test` on the .NET 10 SDK stops with "Testing with VSTest target is no longer supported by
 Microsoft.Testing.Platform", either opt into Microsoft.Testing.Platform in `global.json`
