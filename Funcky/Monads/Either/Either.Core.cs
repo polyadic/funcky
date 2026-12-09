@@ -9,6 +9,9 @@ namespace Funcky.Monads;
 /// except <see cref="Equals(Either{TLeft, TRight})"/>, <see cref="GetHashCode"/> and <see cref="ToString"/>, which are total.
 /// </remarks>
 [NonDefaultable]
+#if JSON_CONVERTER_OPEN_GENERIC
+[System.Text.Json.Serialization.JsonConverter(typeof(EitherJsonConverter<,>))]
+#endif
 public readonly partial struct Either<TLeft, TRight> : IEquatable<Either<TLeft, TRight>>, IEither
     where TLeft : notnull
     where TRight : notnull

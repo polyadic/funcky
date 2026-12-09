@@ -283,9 +283,7 @@ public sealed partial class OptionTest
     public void OptionFromDoesNotFlattenOptions()
     {
         var option = Option.Some(Option.Some(1));
-#pragma warning disable 183 // The given operation is always of the provided type
-        Assert.True(option is Option<Option<int>>);
-#pragma warning restore 183
+        Assert.Some(Option.Some(1), option);
     }
 
     [Fact]

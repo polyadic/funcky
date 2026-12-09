@@ -46,10 +46,25 @@ Either<OrderError, Order> alsoRight = order;                    // implicit conv
 Either<OrderError, Order> viaReturn = Either<OrderError>.Return(order);
 
 Either<OrderError, Order> left = Either<OrderError, Order>.Left(new OutOfStock(productId, available: 0));
+Either<OrderError, Order> alsoLeft = new OutOfStock(productId, available: 0); // implicit conversion from L
 ```
 
-Both type parameters are constrained to `notnull`. There is no implicit conversion from `L`, because an
-`Either<string, string>` would be ambiguous, and because constructing the failure case explicitly is a feature.
+Both type parameters are constrained to `notnull`. An either is a union of its two sides, so a value of either type
+converts to it. When both sides have the same type, as in `Either<string, string>`, the conversion would be
+ambiguous and is a compile error, so such an either is always built with `Left` or `Right`.
+
+The union also lets a `switch` expression name the sides; the compiler checks that both are handled:
+
+```cs
+string message = PlaceOrder(customerId, productId, quantity) switch
+{
+    OrderError error => $"Failed: {error}",
+    Order order => $"Placed {order.Id}",
+};
+```
+
+When both sides have the same type, a type pattern cannot tell them apart and always tests the left side. Use
+`Match` for such an either.
 
 `Either<L, R>` has no valid `default`. The struct is marked `[NonDefaultable]`, [λ1009](./analyzer-rules/λ1009.md)
 built into the `Funcky` package reports an error for `default(Either<…>)`, and any operation on such a value throws `NotSupportedException` at runtime.
@@ -145,6 +160,22 @@ var (errors, orders) = orderRequests
 
 There is also an overload that takes the selector directly, so the `Select` above can be folded into the
 `Partition` call, and overloads that take a result selector receiving both lists.
+
+## Serializing to JSON
+
+System.Text.Json writes an either as an object with one property named after the side. On .NET 11 nothing has to be
+registered; on older frameworks register the converter as described for [Option](./option.md#serializing-to-json).
+
+```cs
+JsonSerializer.Serialize(Either<string, int>.Left("not found")); // {"Left":"not found"}
+JsonSerializer.Serialize(Either<string, int>.Right(42));         // {"Right":42}
+```
+
+The side is always explicit, so `Either<int, int>` reads back correctly too. The property names follow the options'
+`PropertyNamingPolicy` (`JsonSerializerDefaults.Web` writes `left` and `right`) and honour
+`PropertyNameCaseInsensitive` when reading. Anything other than an object with exactly one of the two properties
+throws a `JsonException`. With a source generated context, list both payload types in it, as described for
+[Option](./option.md#serializing-to-json).
 
 ## Where to go next
 

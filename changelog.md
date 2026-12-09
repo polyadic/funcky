@@ -59,6 +59,36 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   generated `Match` with a `switch` expression over the cases, which the compiler checks for exhaustiveness. The final
   1.2.x version of the generator stays on NuGet for the 3.x line and receives no further changes. Details in
   [#900](https://github.com/polyadic/funcky/issues/900).
+* Breaking: `Option<T>`, `Either<L, R>` and `Result<T>` get System.Text.Json converters that also work with the source
+  generator and native AOT. On `net11.0` each type carries its converter through a `[JsonConverter]` attribute, so it
+  serializes without any registration. `Option<T>` keeps its format (`Some` writes the value, `None` writes `null`), so
+  it changes only where no converter was registered: such projects got `{}` until now. `Either` writes `{"Left":…}` or
+  `{"Right":…}` and `Result` writes `{"Ok":…}` or `{"Error":{"Type":"System.InvalidOperationException","Message":"…"}}`;
+  both used to write `{}`. The property names follow the options' `PropertyNamingPolicy`. Reading an error gives a
+  result holding the new `DeserializedException`, which carries the type name and the message; the original exception
+  type is never instantiated from JSON. New public converters: `OptionJsonConverter<T>`, `EitherJsonConverter` and
+  `EitherJsonConverter<L, R>`, `ResultJsonConverter` and `ResultJsonConverter<T>`; `OptionJsonConverter` stays for
+  existing registrations. A source generated context must list the payload types too (`[JsonSerializable(typeof(int))]`
+  for an `Option<int>`). The older assets carry no attribute, because before .NET 11 an attribute can only name a
+  converter factory, which instantiates generics at runtime and would put a native AOT warning on every use of the
+  types: register the factories there, or the closed generic converters where native AOT is used.
+* Breaking: `Option<T>`, `Either<L, R>` and `Result<T>` are unions for C# 15 (`[Union]` with a nested
+  `IUnionMembers` provider interface; the attribute is polyfilled below .NET 11). A `switch` names their cases and is
+  checked for exhaustiveness: `option switch { int n => …, None => … }`, `either switch { string l => …, int r => … }`,
+  `result switch { int v => …, Exception e => … }`. Matching goes through non-boxing members and does not allocate,
+  even in generic code. The structs keep their layout and size, and the members the compiler uses are implemented
+  explicitly. New: the case type `None`, and union conversions from a left value to `Either` and from an `Exception` to
+  `Result` (setting its stack trace like `Result<T>.Error`). Breaking in rare code: `Equals(null)` on a `Result` or on
+  an `Either` with a reference-type side binds to the typed overload through these conversions and throws; a type
+  pattern for the union's own type (`option is Option<int>`) is CS8121; for `Either<T, T>` and `Result<Exception>` a
+  type pattern always tests the first case.
+* Performance: `Select` and `SelectMany` of `Option<T>`, `Either<L, R>` and `Result<T>` no longer allocate. They
+  went through `Match` with a lambda that captured the selector, which cost a closure and a delegate (80 bytes for an
+  `Option.Select`) on every call, so a query expression over options allocated on every step. They branch on the state
+  directly now; behavior, including the `NotSupportedException` for a `default` `Either` or `Result`, is unchanged.
+* Fix: the built-in analyzer λ1009 no longer reports `default(...)` in generated code. The System.Text.Json source
+  generator of .NET 8 writes `default(...)` into the metadata of every constructor parameter, so a positional record
+  with an `Either` or a `Result` in a source generated context did not compile.
 * Funcky and Funcky.Async add a `net11.0` asset and are built with the .NET 11 SDK (release candidate 3 while .NET 11
   is in preview). The `net11.0` asset of Funcky.Async only forwards to Funcky, like the `net10.0` one. No target
   framework is removed in this step; see `SupportPolicy.md` for the frameworks Funcky 4 drops.

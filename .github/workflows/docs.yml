@@ -32,7 +32,7 @@ jobs:
       - name: Setup mdBook
         uses: peaceiris/actions-mdbook@v2
         with:
-          mdbook-version: '0.4.44'
+          mdbook-version: '0.5.4'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

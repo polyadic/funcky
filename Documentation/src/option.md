@@ -180,6 +180,32 @@ When the `some` branch just wraps the value again, you wanted `OrElse` or `Selec
 Always name the arguments (`none:`, `some:`). Both are functions of a similar shape and swapping them compiles.
 [λ1003](./analyzer-rules/λ1003.md) enforces this.
 
+#### Or with a `switch`
+
+An option is also a union of its item and the case type `None`, so a `switch` expression can name both cases. The
+compiler checks that it is exhaustive, so there is no discard arm, and a forgotten case is warning CS8509:
+
+```cs
+string message = "42".ParseInt32OrNone() switch
+{
+    int n => $"You entered {n}",
+    None => "That was not a number",
+};
+```
+
+The same goes for `is`: `option is int n` tests for a value and `option is None` for the empty case. Matching does
+not allocate, not even in code that is generic over the item type. Prefer a `switch` where its arms are as short as
+the `Match` lambdas would be, or where you want to combine the case with other patterns (`int n when n > 0`). The
+older list pattern `option is [var n]` keeps working.
+
+`None` is a case like any other, so `option is object`, `option is { }` and `option is not null` are true for an
+empty option too: they only ask whether the option is in a case, and every option is. In particular, for an
+`Option<object>` the arm `object x => …` also catches `None`, and the compiler reports a `None` arm after it as
+unreachable (CS8510). Test for a value with the item type (`int n`), the list pattern (`[var n]`) or `Match`.
+
+A union needs C# 15, but it works on every target framework:
+on frameworks older than .NET 11, Funcky ships the attribute the compiler looks for.
+
 ### 6. Perform side effects with `Switch`, `AndThen` and `Inspect`
 
 Functional code tries to push side effects to the edges, but eventually something has to be printed or written.
@@ -218,6 +244,49 @@ IEnumerable<int> items = option.ToEnumerable(); // Some(x) -> [x], None -> []
 
 `ToNullable` is the right tool at an API boundary. Inside your own code prefer to keep the option;
 [λ1008](./analyzer-rules/λ1008.md) will flag a `Match` that re-implements it.
+
+#### Serializing to JSON
+
+JSON is a boundary too, and the option already speaks its language: System.Text.Json writes `Some(x)` as `x` and
+`None` as `null`, and reads them back the same way. A missing property reads as `None`. On .NET 11 nothing has to be
+registered.
+
+```cs
+record MedicalId(string BloodType, Option<Person> EmergencyContact);
+
+JsonSerializer.Serialize(new MedicalId("B-", Option<Person>.None));
+// {"BloodType":"B-","EmergencyContact":null}
+```
+
+The converter also works with a source generated `JsonSerializerContext`. List the payload type in the context as
+well, because the generator does not look inside the option:
+
+```cs
+[JsonSerializable(typeof(MedicalId))]
+[JsonSerializable(typeof(Person))]
+partial class AppJsonContext : JsonSerializerContext;
+```
+
+Before .NET 11 the types carry no converter, because an attribute could only name a factory that creates generic
+types at runtime, which native AOT cannot do. Register the converters yourself there. With reflection, add the
+factories once; with a source generated context, name a closed converter per payload type, which also works with
+native AOT:
+
+```cs
+var options = new JsonSerializerOptions
+{
+    Converters = { new OptionJsonConverter(), new EitherJsonConverter(), new ResultJsonConverter() },
+};
+
+[JsonSourceGenerationOptions(Converters = [typeof(OptionJsonConverter<Person>)])]
+[JsonSerializable(typeof(MedicalId))]
+[JsonSerializable(typeof(Person))]
+partial class AppJsonContext : JsonSerializerContext;
+```
+
+Because `Some(None)` and `None` both write `null`, an `Option<Option<T>>` does not survive a round trip.
+[`Either`](./either.md#serializing-to-json) and [`Result`](./result.md#serializing-to-json) use an object with one
+property instead.
 
 ### 8. `TryGetValue`, only where the language forces you
 
