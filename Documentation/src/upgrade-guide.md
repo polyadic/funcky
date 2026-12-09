@@ -157,7 +157,9 @@ read better with the new syntax, though:
   `Error(OutOfStockException outOfStock) => …` next to an `Error(var exception) => …` arm.
 * **`Either<L, R>.Left(…)` and `Result<T>.Error(…)` in a return statement.** `Either.Left(error)` and
   `Result.Error(exception)` take the missing type argument from the return type, just as `Option.None` does:
-  `return found ? item : Option.None;`.
+  `return found ? Option.Some(item) : Option.None;`. In a conditional, make the other branch a monad or a case as
+  well: if `item` is an `object`, `found ? item : Option.None` has the type `object`, boxes the `None`, and converts
+  to `Some(None)`.
 * **Hand-written sum types.** An abstract base with a private constructor, nested derived types and a `Match`
   method becomes a `closed` class or record and a `switch`, as shown for
   [Funcky.DiscriminatedUnion](#funckydiscriminatedunion-is-retired) below.
