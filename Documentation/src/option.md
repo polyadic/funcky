@@ -139,6 +139,33 @@ Option<int> positive = "42".ParseInt32OrNone().Where(n => n > 0);
 
 Again this composes with query syntax, so `from n in ... where n > 0 select n` reads exactly like it would over a list.
 
+#### Filter by type with `DownCast`
+
+When the item's static type is a base type or an interface and you only care about one derived type, `DownCast`
+keeps the item if it is of that type and gives `None` otherwise. It is what `OfType` does on a sequence, for a
+sequence of at most one element:
+
+```cs
+bool cannotReadRemoteService = section
+    .LeftOrNone()
+    .DownCast<ServerIniUpdateSection.Exists>()
+    .Select(exists => exists.IsServiceOnOtherMachine)
+    .GetOrElse(false);
+```
+
+The test is the one of the `is` operator, so derived classes, interfaces and unboxing all count (`Option<object>`
+holding `42` downcasts to `Option<int>`), but user-defined conversions do not. `DownCast<T>.From(option)` does the
+same thing as a static call, which is the older form and still works.
+
+There is no fluent `UpCast`. Upcasting cannot fail, so it is a `Select` with an explicit lambda return type, and the
+compiler still checks that the cast is valid:
+
+```cs
+Option<object> item = Option.Some("hello world").Select(object (text) => text);
+```
+
+The static `UpCast<T>.From(option)` remains, and it is the only form for `Lazy<T>`.
+
 ### 4. Provide a fallback with `GetOrElse` or `OrElse`
 
 Eventually a value has to leave the option, usually at the boundary to code that does not use `Option<T>`.
