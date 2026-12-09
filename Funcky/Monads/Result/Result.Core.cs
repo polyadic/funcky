@@ -23,10 +23,6 @@ namespace Funcky.Monads;
 public readonly partial struct Result<TValidResult> : IEquatable<Result<TValidResult>>
     where TValidResult : notnull
 {
-    #if !SET_CURRENT_STACK_TRACE_SUPPORTED
-    private const int SkipLowestStackFrame = 1;
-    #endif
-
     private readonly TValidResult _result;
     private readonly Exception? _error;
     private readonly State _state;
@@ -89,7 +85,7 @@ public readonly partial struct Result<TValidResult> : IEquatable<Result<TValidRe
             #if SET_CURRENT_STACK_TRACE_SUPPORTED
                 ExceptionDispatchInfo.SetCurrentStackTrace(exception);
             #else
-                exception.SetStackTrace(new StackTrace(SkipLowestStackFrame, true));
+                exception.SetStackTrace(CallerStackTrace());
             #endif
         }
 
@@ -165,6 +161,20 @@ public readonly partial struct Result<TValidResult> : IEquatable<Result<TValidRe
 
     private NotSupportedException UnreachableException()
         => new($"Unreachable: Enum variant {_state} is not handled");
+
+    #if !SET_CURRENT_STACK_TRACE_SUPPORTED
+    /// <summary>The current stack trace without the frames of <see cref="Result{TValidResult}"/> itself, so that it starts
+    /// in the method that created the error, whether through <see cref="Error"/> or the union conversion.</summary>
+    private static StackTrace CallerStackTrace()
+    {
+        var framesToSkip = new StackTrace(false).GetFrames()?.TakeWhile(IsResultFrame).Count() ?? 0;
+        return new StackTrace(framesToSkip, true);
+    }
+
+    private static bool IsResultFrame(StackFrame frame)
+        => frame.GetMethod()?.DeclaringType is { IsGenericType: true } type
+            && (type.GetGenericTypeDefinition() == typeof(Result<>) || type.GetGenericTypeDefinition() == typeof(Result<>.IUnionMembers));
+    #endif
 }
 
 public static partial class Result

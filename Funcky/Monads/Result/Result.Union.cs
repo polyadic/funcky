@@ -22,6 +22,14 @@ public readonly partial struct Result<TValidResult> : Result<TValidResult>.IUnio
         public static Result<TValidResult> Create(TValidResult result) => new(result);
 
         /// <summary>The union conversion from an exception: <c>Result&lt;int&gt; result = exception;</c>. Sets the stack trace like <see cref="Error"/>.</summary>
+        #if SET_CURRENT_STACK_TRACE_SUPPORTED
+        // Hidden like Error, so that the stack trace starts in the method that converted the exception.
+        #if STACK_TRACE_HIDDEN_SUPPORTED
+        [System.Diagnostics.StackTraceHidden]
+        #else
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        #endif
+        #endif
         public static Result<TValidResult> Create(Exception error) => Error(error);
 
         bool TryGetValue([NotNullWhen(true)] out TValidResult? result);

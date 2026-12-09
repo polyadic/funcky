@@ -196,7 +196,14 @@ string message = "42".ParseInt32OrNone() switch
 The same goes for `is`: `option is int n` tests for a value and `option is None` for the empty case. Matching does
 not allocate, not even in code that is generic over the item type. Prefer a `switch` where its arms are as short as
 the `Match` lambdas would be, or where you want to combine the case with other patterns (`int n when n > 0`). The
-older list pattern `option is [var n]` keeps working. A union needs C# 15, but it works on every target framework:
+older list pattern `option is [var n]` keeps working.
+
+`None` is a case like any other, so `option is object`, `option is { }` and `option is not null` are true for an
+empty option too: they only ask whether the option is in a case, and every option is. In particular, for an
+`Option<object>` the arm `object x => …` also catches `None`, and the compiler reports a `None` arm after it as
+unreachable (CS8510). Test for a value with the item type (`int n`), the list pattern (`[var n]`) or `Match`.
+
+A union needs C# 15, but it works on every target framework:
 on frameworks older than .NET 11, Funcky ships the attribute the compiler looks for.
 
 ### 6. Perform side effects with `Switch`, `AndThen` and `Inspect`

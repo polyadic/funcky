@@ -112,6 +112,9 @@ allocates. Most code keeps compiling unchanged. Watch for these changes:
   `object`, `value is Option<int>` still tests the type.
 * **Identical cases.** For an `Either<T, T>` or a `Result<Exception>` a type pattern always tests the first case. Use
   `Match` there.
+* **`is object`, `is { }` and `is not null` match `None`.** On a union these patterns only ask whether the value is
+  in a case, and `None` is a case, so they are `false` only for a `default` `Either` or `Result`. The same goes for an
+  `object x` arm in a `switch` over an `Option<object>`. Test for a value with `is int n`, `is [var n]` or `Match`.
 * **A new type `None`** in `Funcky.Monads` is the empty case of an option. It can clash with a type of the same name
   in your code. Qualify one of them if that happens.
 

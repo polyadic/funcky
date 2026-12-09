@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace Funcky.Test.Monads;
 
@@ -120,8 +121,11 @@ public sealed class UnionTest
     [Fact]
     public void ConvertingAnExceptionSetsItsStackTraceLikeError()
     {
-        Result<int> result = new InvalidOperationException("boom");
-        Assert.NotNull(Assert.Error(result).StackTrace);
+        var stackTrace = Assert.Error(ConvertedException()).StackTrace;
+
+        Assert.NotNull(stackTrace);
+        var firstFrame = stackTrace.Split([Environment.NewLine], StringSplitOptions.None).First();
+        Assert.Matches(@"^\s+(\w+) Funcky\.Test\.Monads\.UnionTest\.ConvertedException\s*\(\)", firstFrame);
     }
 
     [Fact]
@@ -188,4 +192,20 @@ public sealed class UnionTest
         Assert.Equal("None", default(None).ToString());
         Assert.Equal(0, default(None).GetHashCode());
     }
+
+    [Fact]
+    [SuppressMessage("ReSharper", "ConvertTypeCheckPatternToNullCheck", Justification = "The patterns are what is tested.")]
+    public void PatternsThatOnlyTestForACaseMatchNone()
+    {
+        Option<object> none = default;
+
+        Assert.True(none is object);
+        Assert.True(none is { });
+        Assert.True(none is not null);
+        Assert.False(none is [_]);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static Result<int> ConvertedException()
+        => new InvalidOperationException("boom");
 }
