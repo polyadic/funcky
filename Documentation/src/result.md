@@ -223,11 +223,18 @@ which code runs. Writing a `DeserializedException` writes its `TypeName` again, 
 number of round trips. Unknown properties of the error object are ignored, so other services may add their own.
 
 ```cs
-var result = JsonSerializer.Deserialize<Result<int>>(json);
-result.Switch(
-    error: error => logger.LogWarning("{Type}: {Message}", ((DeserializedException)error).TypeName, error.Message),
-    ok: value => Use(value));
+switch (JsonSerializer.Deserialize<Result<int>>(json))
+{
+    case int value:
+        Use(value);
+        break;
+    case DeserializedException error:
+        logger.LogWarning("{Type}: {Message}", error.TypeName, error.Message);
+        break;
+}
 ```
+
+The type pattern on the error case does the cast that `Switch` would leave to you.
 
 The property names follow `PropertyNamingPolicy`, and a source generated context needs the payload type as well, as
 described for [Option](./option.md#serializing-to-json).

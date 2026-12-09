@@ -42,9 +42,11 @@ Console.WriteLine(Report(transactions));
 
 Console.WriteLine();
 Console.WriteLine("== Strict import: all or nothing ==");
-Console.WriteLine(lines.Sequence().Match(
-    left: error => $"import rejected, line {error.LineNumber}: {error.Message}",
-    right: Report));
+Console.WriteLine(lines.Sequence() switch
+{
+    ImportError error => $"import rejected, line {error.LineNumber}: {error.Message}",
+    IReadOnlyList<Transaction> imported => Report(imported),
+});
 
 static Either<ImportError, Transaction> ParseLine(ValueWithIndex<string> line)
     => line.Value.Split(',') is [var date, var description, var amount]
@@ -58,7 +60,7 @@ static ImportError Error(ValueWithIndex<string> line, string message)
     => new(line.Index + 2, message);
 
 static string Report(IReadOnlyList<Transaction> transactions)
-    => Sequence
+    => Enumerable
         .Return(
             $"{transactions.Count} transactions imported",
             MonthlyTotals(transactions),

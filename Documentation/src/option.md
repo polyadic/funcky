@@ -307,6 +307,15 @@ while (current.TryGetValue(out var value))
 }
 ```
 
+With C# 15 a pattern says the same without the `out` parameter: `while (current is T value)`. The type pattern
+for the item type is safe in generic code, even when `T` is `object` (unlike `is object` or `is { }`, which also
+match `None`). Stay with `TryGetValue` in loops for now, though: the compiler of the .NET 11.0.100 SDK reports a
+bogus CS8655 ("does not handle some null inputs") on every `switch` expression over a union in a method that also
+contains such a `while` loop, local functions included.
+
+A pattern is the same escape hatch, so the same discipline applies: λ0001 only sees `TryGetValue`, but
+`option is int n ? n : 0` is still `GetOrElse(0)` written the long way.
+
 If you find yourself wanting `TryGetValue` in ordinary code, go back up the ladder. There is almost always a
 `Select`, `SelectMany` or `GetOrElse` that says the same thing without the check.
 
