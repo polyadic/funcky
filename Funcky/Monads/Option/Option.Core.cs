@@ -99,6 +99,11 @@ public readonly partial struct Option<TItem> : IOption
 
 public static partial class Option
 {
+    /// <summary>The empty case, which converts to an empty option of any item type: <c>Option&lt;int&gt; option = Option.None;</c>.</summary>
+    /// <remarks>Use <see cref="Option{TItem}.None"/> where no target type is known, for example with <c>var</c>.</remarks>
+    [Pure]
+    public static None None => default;
+
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="item"/> is <c>null</c>.</exception>
     [Pure]
     public static Option<TItem> Some<TItem>(TItem item)

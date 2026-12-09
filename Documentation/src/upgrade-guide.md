@@ -117,6 +117,9 @@ allocates. Most code keeps compiling unchanged. Watch for these changes:
   `object x` arm in a `switch` over an `Option<object>`. Test for a value with `is int n`, `is [var n]` or `Match`.
 * **A new type `None`** in `Funcky.Monads` is the empty case of an option. It can clash with a type of the same name
   in your code. Qualify one of them if that happens.
+  The new `Option.None` value converts to an empty option of any type (`Option<int> x = Option.None;`). In a file
+  with `using static Funcky.Monads.Option;` the name `None` then means both that value and the case type, so a
+  `None =>` pattern arm is ambiguous (CS0229). Write `Funcky.Monads.None =>`, or drop the `using static`.
 
 ### JSON serialization
 

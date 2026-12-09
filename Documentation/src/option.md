@@ -51,7 +51,10 @@ Option<int> viaReturn = Option.Return(42);  // same as Some, the name monads use
 
 // None
 Option<int> none = Option<int>.None;
+Option<int> shorterNone = Option.None;      // converts to an option of any item type
 Option<int> alsoNone = default;             // default is a valid None
+
+Option<int> Find(int id) => id > 0 ? Lookup(id) : Option.None;
 
 // From a nullable
 Option<string> fromNullable = Option.FromNullable(Environment.GetEnvironmentVariable("HOME"));

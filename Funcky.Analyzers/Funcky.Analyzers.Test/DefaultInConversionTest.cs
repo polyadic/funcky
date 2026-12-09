@@ -9,10 +9,15 @@ public sealed class DefaultInConversionTest
 
         namespace Funcky.Monads
         {
+            public readonly struct None
+            {
+            }
+
             public readonly struct Option<TItem>
             {
                 public static Option<TItem> None { get; } = default;
                 public static implicit operator Option<TItem>(TItem item) => default;
+                public static implicit operator Option<TItem>(None none) => default;
             }
 
             public readonly struct Result<TValidResult>
@@ -300,6 +305,20 @@ public sealed class DefaultInConversionTest
                 public static int M(bool condition) => condition ? 42 : default;
 
                 public static long N(bool condition) => condition ? 42 : default;
+            }
+            """;
+        await VerifyCS.VerifyAnalyzerAsync(inputCode + MonadStubs);
+    }
+
+    [Fact]
+    public async Task DefaultInConditionalExpressionConvertedFromNoneIsNotReported()
+    {
+        const string inputCode = """
+            using Funcky.Monads;
+
+            public static class C
+            {
+                public static Option<int> M(bool condition) => condition ? default(None) : default;
             }
             """;
         await VerifyCS.VerifyAnalyzerAsync(inputCode + MonadStubs);
