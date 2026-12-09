@@ -1,7 +1,6 @@
 [book]
 authors = ["Funcky Contributors"]
 language = "en"
-multilingual = false
 src = "src"
 title = "Funcky User Guide"
 
@@ -9,4 +8,3 @@ title = "Funcky User Guide"
 site-url = "/funcky/book"
 additional-css = ["custom.css"]
 git-repository-url = "https://github.com/polyadic/funcky"
-git-repository-icon = "fa-github"
