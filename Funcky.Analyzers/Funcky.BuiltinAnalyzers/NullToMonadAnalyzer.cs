@@ -8,7 +8,7 @@ namespace Funcky.BuiltinAnalyzers;
 
 /// <summary>Reports a <c>null</c> literal that becomes the value of an <c>Option&lt;T&gt;</c>, <c>Result&lt;T&gt;</c>
 /// or <c>Either&lt;L, R&gt;</c>, either through the implicit conversion from the inner type or through one of the
-/// factory methods. The monads reject <c>null</c> with an <c>ArgumentNullException</c>, so such code throws every time
+/// factory methods, or as the value of a union case such as <c>Some&lt;T&gt;</c>. The monads and their cases reject <c>null</c> with an <c>ArgumentNullException</c>, so such code throws every time
 /// it runs. With nullable reference types disabled the compiler does not warn about it.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NullToMonadAnalyzer : DiagnosticAnalyzer
@@ -22,7 +22,7 @@ public sealed class NullToMonadAnalyzer : DiagnosticAnalyzer
         category: DiagnosticName.Category,
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true,
-        description: "Option, Result and Either never hold null. The implicit conversion from the inner type and the factory methods (Some, Return, Ok, Error, Left, Right) throw an ArgumentNullException when given null, so a null literal in that position throws every time it runs. Use Option<T>.None for an empty option.",
+        description: "Option, Result and Either never hold null. The implicit conversion from the inner type, the factory methods (Some, Return, Ok, Error, Left, Right) and the constructors of the union cases (Some, Left, Right, Ok, Error) throw an ArgumentNullException when given null, so a null literal in that position throws every time it runs. Use Option<T>.None for an empty option.",
         helpLinkUri: DiagnosticName.HelpLink(DiagnosticId));
 
     private static readonly SymbolDisplayFormat FactoryDisplayFormat = SymbolDisplayFormat.MinimallyQualifiedFormat
@@ -47,6 +47,13 @@ public sealed class NullToMonadAnalyzer : DiagnosticAnalyzer
         {
             context.RegisterOperationAction(AnalyzeConversion(monadTypes), OperationKind.Conversion);
             context.RegisterOperationAction(AnalyzeInvocation(NullRejectingFactories.Collect(context.Compilation)), OperationKind.Invocation);
+        }
+
+        var caseTypes = context.Compilation.GetNullRejectingCaseTypes();
+
+        if (caseTypes.Length > 0)
+        {
+            context.RegisterOperationAction(AnalyzeObjectCreation(caseTypes), OperationKind.ObjectCreation);
         }
     }
 
@@ -73,6 +80,21 @@ public sealed class NullToMonadAnalyzer : DiagnosticAnalyzer
                     foreach (var argument in invocation.Arguments)
                     {
                         ReportNullLiterals(context, argument.Value, invocation.TargetMethod.ToDisplayString(FactoryDisplayFormat));
+                    }
+                }
+            };
+
+    private static Action<OperationAnalysisContext> AnalyzeObjectCreation(ImmutableArray<INamedTypeSymbol> caseTypes)
+        => context
+            =>
+            {
+                var creation = (IObjectCreationOperation)context.Operation;
+
+                if (creation.Type is INamedTypeSymbol caseType && caseTypes.Contains(caseType.OriginalDefinition, SymbolEqualityComparer.Default))
+                {
+                    foreach (var argument in creation.Arguments)
+                    {
+                        ReportNullLiterals(context, argument.Value, $"The constructor of {caseType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}");
                     }
                 }
             };
@@ -126,6 +148,9 @@ public sealed class NullToMonadAnalyzer : DiagnosticAnalyzer
                     (compilation.GetEitherOfTType(), "Left"),
                     (compilation.GetEitherOfTType(), "Right"),
                     (compilation.GetEitherOfLeftType(), "Return"),
+                    (compilation.GetResultType(), "Error"),
+                    (compilation.GetEitherType(), "Left"),
+                    (compilation.GetEitherType(), "Right"),
                 }
                 .Where(factory => factory.Type is not null)
                 .Select(factory => (factory.Type!, factory.MethodName))));

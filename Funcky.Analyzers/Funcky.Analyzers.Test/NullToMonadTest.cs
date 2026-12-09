@@ -40,6 +40,7 @@ public sealed class NullToMonadTest
             {
                 public static Result<TValidResult> Ok<TValidResult>(TValidResult result) => default;
                 public static Result<TValidResult> Return<TValidResult>(TValidResult result) => default;
+                public static Error Error(System.Exception exception) => default;
             }
 
             public readonly struct Either<TLeft, TRight>
@@ -53,6 +54,22 @@ public sealed class NullToMonadTest
             {
                 public static Either<TLeft, TRight> Return<TRight>(TRight right) => default;
             }
+
+            public static class Either
+            {
+                public static Left<TLeft> Left<TLeft>(TLeft left) => default;
+                public static Right<TRight> Right<TRight>(TRight right) => default;
+            }
+
+            public readonly struct Some<TItem> { public Some(TItem value) { } }
+
+            public readonly struct Left<TLeft> { public Left(TLeft value) { } }
+
+            public readonly struct Right<TRight> { public Right(TRight value) { } }
+
+            public readonly struct Ok<TValidResult> { public Ok(TValidResult value) { } }
+
+            public readonly struct Error { public Error(System.Exception exception) { } }
         }
         """;
 
@@ -264,6 +281,54 @@ public sealed class NullToMonadTest
             }
             """;
         await VerifyCS.VerifyCodeFixAsync(inputCode + MonadStubs, inputCode + MonadStubs);
+    }
+
+    [Fact]
+    public async Task NullPassedToTheNonGenericFactoriesAndTheCaseConstructorsIsReportedWithoutFix()
+    {
+        const string inputCode = """
+            using Funcky.Monads;
+
+            public static class C
+            {
+                public static Left<string> L() => Either.Left<string>({|λ0005:null|});
+
+                public static Right<string> R() => Either.Right<string>({|λ0005:null|});
+
+                public static Error E() => Result.Error({|λ0005:null|});
+
+                public static Some<string> S() => new Some<string>({|λ0005:null|});
+
+                public static Left<string> NL() => new Left<string>({|λ0005:null|});
+
+                public static Right<string> NR() => new Right<string>({|λ0005:null|});
+
+                public static Ok<string> O() => new Ok<string>({|λ0005:null|});
+
+                public static Error NE(bool condition) => new Error(condition ? new System.Exception() : {|λ0005:null|});
+            }
+            """;
+        await VerifyCS.VerifyCodeFixAsync(inputCode + MonadStubs, inputCode + MonadStubs);
+    }
+
+    [Fact]
+    public async Task ValuesPassedToTheNonGenericFactoriesAndTheCaseConstructorsAreNotReported()
+    {
+        const string inputCode = """
+            using Funcky.Monads;
+
+            public static class C
+            {
+                public static Left<string> L(string text) => Either.Left(text);
+
+                public static Error E() => Result.Error(new System.Exception());
+
+                public static Some<string> S() => new Some<string>("text");
+
+                public static Error NE(System.Exception exception) => new Error(exception);
+            }
+            """;
+        await VerifyCS.VerifyAnalyzerAsync(inputCode + MonadStubs);
     }
 
     [Fact]

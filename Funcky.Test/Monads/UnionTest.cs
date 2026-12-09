@@ -170,11 +170,13 @@ public sealed class UnionTest
     [Fact]
     public void CasesRejectNull()
     {
+#pragma warning disable λ0005 // The test asserts the exception.
         Assert.Throws<ArgumentNullException>(() => new Some<string>(null!));
         Assert.Throws<ArgumentNullException>(() => Either.Left<string>(null!));
         Assert.Throws<ArgumentNullException>(() => Either.Right<string>(null!));
         Assert.Throws<ArgumentNullException>(() => new Ok<string>(null!));
         Assert.Throws<ArgumentNullException>(() => Result.Error(null!));
+#pragma warning restore λ0005
     }
 
     [Fact]

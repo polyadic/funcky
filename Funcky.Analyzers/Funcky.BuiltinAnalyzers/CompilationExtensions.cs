@@ -24,4 +24,15 @@ internal static class CompilationExtensions
     public static INamedTypeSymbol? GetResultType(this Compilation compilation) => compilation.GetTypeByMetadataName("Funcky.Monads.Result");
 
     public static INamedTypeSymbol? GetEitherOfLeftType(this Compilation compilation) => compilation.GetTypeByMetadataName("Funcky.Monads.Either`1");
+
+    public static INamedTypeSymbol? GetEitherType(this Compilation compilation) => compilation.GetTypeByMetadataName("Funcky.Monads.Either");
+
+    /// <summary>The case types of the unions whose constructor rejects <c>null</c>: <c>Some&lt;T&gt;</c>, <c>Left&lt;L&gt;</c>,
+    /// <c>Right&lt;R&gt;</c>, <c>Ok&lt;T&gt;</c> and <c>Error</c>.</summary>
+    public static ImmutableArray<INamedTypeSymbol> GetNullRejectingCaseTypes(this Compilation compilation)
+        => ImmutableArray.CreateRange(
+            new[] { "Funcky.Monads.Some`1", "Funcky.Monads.Left`1", "Funcky.Monads.Right`1", "Funcky.Monads.Ok`1", "Funcky.Monads.Error" }
+                .Select(compilation.GetTypeByMetadataName)
+                .Where(type => type is not null)
+                .Select(type => type!));
 }

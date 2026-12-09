@@ -88,7 +88,8 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 * New: the constructors `Either.Left(value)`, `Either.Right(value)` and `Result.Error(exception)` create a case that
   converts to the monad with any type for the other type argument: `return found ? Either.Right(order) :
   Either.Left(error);`, `return Result.Error(new FileNotFoundException(path));`. The cases are invariant, so a value of
-  a derived type needs the base type as type argument (`Either.Left<OrderError>(new OutOfStock(…))`).
+  a derived type needs the base type as type argument (`Either.Left<OrderError>(new OutOfStock(…))`). The built-in
+  analyzer λ0005 reports a `null` literal passed to them or to the constructor of a case.
 * Performance: `Select` and `SelectMany` of `Option<T>`, `Either<L, R>` and `Result<T>` no longer allocate. They
   went through `Match` with a lambda that captured the selector, which cost a closure and a delegate (80 bytes for an
   `Option.Select`) on every call, so a query expression over options allocated on every step. They branch on the state

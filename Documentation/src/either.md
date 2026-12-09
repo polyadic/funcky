@@ -64,8 +64,9 @@ The cases are generic structs, and those are invariant: a `Left<OutOfStock>` doe
 `Either<OrderError, …>`, even though `OutOfStock` is an `OrderError`. Pass the base type as the type argument, as
 above, when the value is of a derived type.
 
-The implicit conversion from `R` is the one Funcky has always had. When both sides have the same type, as in
-`Either<string, string>`, it is ambiguous and a compile error, so such an either is built with `Left` or `Right`.
+The implicit conversion from `R` is the one Funcky has always had. It also applies when both sides have the same
+type: `Either<string, string> either = "value";` is a `Right`. Write `Either.Left(…)` or `Either.Right(…)` there to
+make the side visible.
 
 An either is a union of its two cases, so a `switch` expression can name the sides; the compiler checks that both
 are handled:
