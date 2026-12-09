@@ -108,7 +108,9 @@ let buildBook book =
         [ "MDBOOK_OUTPUT__HTML__SITE_URL", bookUrl book
           "MDBOOK_OUTPUT__HTML__ADDITIONAL_JS", JsonSerializer.Serialize([ Path.GetFileName(versionSwitcherJs) ])
           "MDBOOK_OUTPUT__HTML__FOLD__ENABLE", "true"
-          "MDBOOK_OUTPUT__HTML__FOLD__LEVEL", "0" ]
+          "MDBOOK_OUTPUT__HTML__FOLD__LEVEL", "0"
+          // mdBook 0.5 turns straight quotes into curly ones by default, which would also change quoted compiler messages.
+          "MDBOOK_OUTPUT__HTML__SMART_PUNCTUATION", "false" ]
 
 let writeVersionsJson book =
     let versions = books |> List.map (fun b -> {| label = b.Label; url = bookUrl b |})
