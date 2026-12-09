@@ -39,6 +39,7 @@ Result<int> viaReturn = Result.Return(42);  // same as Ok, the name monads use
 
 // Error
 Result<int> error = Result<int>.Error(new InvalidOperationException("boom"));
+Result<int> shorterError = Result.Error(new InvalidOperationException("boom")); // the value type comes from the target
 ```
 
 The type parameter is constrained to `notnull`, and `Ok(null)` throws. Unlike `Option<T>`, a `Result<T>` has
@@ -124,21 +125,25 @@ IActionResult response = PlaceOrder(customerId, productId, quantity).Match(
 [λ1005](./analyzer-rules/λ1005.md) to [λ1007](./analyzer-rules/λ1007.md) flag `Match` calls that should have been
 `GetOrElse` or `OrElse`.
 
-A result is also a union of its value and `Exception`, so a `switch` expression works too, and the compiler checks
-that both cases are handled. Because the error case is a plain exception, you can match on its type right away:
+A result is also a union of two case types, `Ok<T>` and `Error`, so a `switch` expression works too, and the compiler
+checks that both cases are handled. `Error` is not generic and deconstructs into its exception, so you can match on
+the exception's type right away:
 
 ```cs
 IActionResult response = PlaceOrder(customerId, productId, quantity) switch
 {
-    Order order => Created(order),
-    OutOfStockException outOfStock => Conflict(outOfStock.Message),
-    Exception exception => BadRequest(exception.Message),
+    Ok<Order>(var order) => Created(order),
+    Error(OutOfStockException outOfStock) => Conflict(outOfStock.Message),
+    Error(var exception) => BadRequest(exception.Message),
 };
 ```
 
-The union also converts both cases: `Result<Order> result = order;` and `Result<Order> failed = exception;`. The second
-sets the exception's stack trace, as `Result<T>.Error` does. For a `Result<Exception>` a type pattern cannot tell the
-cases apart and always tests the value; use `Match` there.
+The cases are distinct types, so this works for a `Result<Exception>` as well. As for
+[options](./option.md#or-with-a-switch), C# 15 needs the type argument of `Ok<…>`.
+
+Both cases convert to a result. `Result.Error(exception)` is the short way to return an error, because it does not
+need the value type: `return Result.Error(new FileNotFoundException(path));` works in any method returning a
+`Result<T>`. The conversion sets the exception's stack trace, as `Result<T>.Error` does.
 
 ### `GetOrThrow`
 
@@ -225,16 +230,16 @@ number of round trips. Unknown properties of the error object are ignored, so ot
 ```cs
 switch (JsonSerializer.Deserialize<Result<int>>(json))
 {
-    case int value:
+    case Ok<int>(var value):
         Use(value);
         break;
-    case DeserializedException error:
+    case Error(DeserializedException error):
         logger.LogWarning("{Type}: {Message}", error.TypeName, error.Message);
         break;
 }
 ```
 
-The type pattern on the error case does the cast that `Switch` would leave to you.
+The type pattern inside the error case does the cast that `Switch` would leave to you.
 
 The property names follow `PropertyNamingPolicy`, and a source generated context needs the payload type as well, as
 described for [Option](./option.md#serializing-to-json).

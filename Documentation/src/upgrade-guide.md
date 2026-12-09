@@ -97,37 +97,43 @@ drop it. A project that cannot stays on Funcky.Async 1.x, which receives no new 
 
 ### Option, Either and Result are unions
 
-With C# 15 the three monads are unions, so a `switch` can name their cases and is checked for exhaustiveness:
-`option switch { int n => …, None => … }`, `either switch { string left => …, int right => … }` and
-`result switch { int value => …, Exception error => … }`. They stay structs with the same size, and nothing new
-allocates. Most code keeps compiling unchanged. Watch for these changes:
+With C# 15 the three monads are unions of case types, so a `switch` can name their cases and is checked for
+exhaustiveness:
 
-* **New conversions.** A left value converts to an `Either` (`Either<string, int> e = "oops";`) and an exception
-  converts to a `Result` (`Result<int> r = exception;`). Overload resolution can now pick these conversions. In
-  particular, `result.Equals(null)` and `either.Equals(null)` now bind to `Equals(Result<T>)` or `Equals(Either<L, R>)` and
-  throw `ArgumentNullException`. Nullable analysis reports it as CS8625. Write `Equals((object?)null)` if you really
-  mean it.
-* **Type patterns test the cases.** `option is Option<int>` on a value whose static type is already `Option<int>` is
-  the error CS8121 now, because `Option<int>` is not a case of itself. Drop such a test, it was always true. On an
-  `object`, `value is Option<int>` still tests the type.
-* **Identical cases.** For an `Either<T, T>` or a `Result<Exception>` a type pattern always tests the first case. Use
-  `Match` there.
+| Monad | Cases | Example |
+|-------|-------|---------|
+| `Option<T>` | `Some<T>`, `None` | `option switch { Some<int>(var n) => …, None => … }` |
+| `Either<L, R>` | `Left<L>`, `Right<R>` | `either switch { Left<string>(var error) => …, Right<int>(var n) => … }` |
+| `Result<T>` | `Ok<T>`, `Error` | `result switch { Ok<int>(var n) => …, Error(var exception) => … }` |
+
+Each case is its own type, so the cases stay apart even when the payload types overlap, as in `Either<int, int>` or
+`Result<Exception>`. The monads stay structs with the same size, and matching allocates nothing. C# 15 cannot infer
+the type arguments of a case in a pattern yet, so `Some<int>(var n)` has to name them; `Match` remains the short
+form. Most code keeps compiling unchanged. Watch for these changes:
+
+* **New types in `Funcky.Monads`:** `Some<T>`, `None`, `Left<L>`, `Right<R>`, `Ok<T>` and `Error`, plus the static
+  class `Either`. They can clash with types of the same name in your code or in other libraries you import, for
+  example ASP.NET Core's `Microsoft.AspNetCore.Http.HttpResults.Ok<T>`. Qualify one of them or use an alias.
+  In a file with `using static Funcky.Monads.Option;` the name `None` means both the `Option.None` value and the case
+  type, so a `None =>` pattern arm is ambiguous (CS0229). Write `Funcky.Monads.None =>`, or drop the `using static`.
+* **New constructors.** `Option.None`, `Either.Left(value)`, `Either.Right(value)` and `Result.Error(exception)`
+  create a case that converts to the monad with any type for the missing type argument:
+  `return found ? Either.Right(order) : Either.Left(error);`. The cases are invariant, so a value of a derived type
+  needs the base type as the type argument: `Either.Left<OrderError>(new OutOfStock(…))`.
+* **Type patterns test the cases.** A type pattern on a monad must name a case. `option is Option<int>` on a value
+  whose static type is already `Option<int>` is the error CS8121 now, because `Option<int>` is not a case of itself.
+  Drop such a test, it was always true. On an `object`, `value is Option<int>` still tests the type.
 * **`is object`, `is { }` and `is not null` match `None`.** On a union these patterns only ask whether the value is
   in a case, and `None` is a case, so they are `false` only for a `default` `Either` or `Result`. The same goes for an
-  `object x` arm in a `switch` over an `Option<object>`. Test for a value with `is int n`, `is [var n]` or `Match`.
-* **A new type `None`** in `Funcky.Monads` is the empty case of an option. It can clash with a type of the same name
-  in your code. Qualify one of them if that happens.
-  The new `Option.None` value converts to an empty option of any type (`Option<int> x = Option.None;`). In a file
-  with `using static Funcky.Monads.Option;` the name `None` then means both that value and the case type, so a
-  `None =>` pattern arm is ambiguous (CS0229). Write `Funcky.Monads.None =>`, or drop the `using static`.
+  `object x` arm in a `switch`. Test for a value with `is Some<int>(var n)`, `is [var n]` or `Match`.
 
 ### Adopting the C# 15 patterns
 
 Nothing forces you to touch working code: `Match`, `Switch` and the list pattern `[var n]` keep working. Some places
 read better with the new syntax, though:
 
-* **A `Match` that ends an expression.** When the result of `Match` is assigned or returned, a `switch` expression
-  names the cases by type instead of by parameter name, and the compiler checks that it is exhaustive:
+* **A `Match` with short arms that ends an expression.** When the result of `Match` is assigned or returned, a
+  `switch` expression names the cases instead of the parameters, and the compiler checks that it is exhaustive:
 
   ```cs
   // Match
@@ -138,25 +144,26 @@ read better with the new syntax, though:
   // switch expression, C# 15
   string message = "42".ParseInt32OrNone() switch
   {
-      int n => $"You entered {n}",
+      Some<int>(var n) => $"You entered {n}",
       None => "That was not a number",
   };
   ```
 
-  Keep `Match` inside a fluent chain, where the next call would need the `switch` in parentheses, and where an arm
-  is just a method group, such as `ok: Created`.
-* **A cast inside `Match` or `Switch`.** A type pattern can test the error or the left value directly:
-  `case DeserializedException error:` instead of `error => ((DeserializedException)error).TypeName`, and
-  `OutOfStockException outOfStock => …` next to an `Exception exception => …` arm.
-* **`Option<T>.None` where the type is obvious.** `Option.None` converts to any option:
-  `return found ? item : Option.None;` or `Option<Customer> customer = Option.None;`.
+  Keep `Match` inside a fluent chain, where the next call would need the `switch` in parentheses, where an arm is
+  just a method group such as `ok: Created`, and where the case would need a long type argument such as
+  `Right<IReadOnlyList<Transaction>>`.
+* **A cast inside `Match` or `Switch`.** A pattern inside the case tests the type of the error or the left value:
+  `case Error(DeserializedException error):` instead of `error => ((DeserializedException)error).TypeName`, and
+  `Error(OutOfStockException outOfStock) => …` next to an `Error(var exception) => …` arm.
+* **`Either<L, R>.Left(…)` and `Result<T>.Error(…)` in a return statement.** `Either.Left(error)` and
+  `Result.Error(exception)` take the missing type argument from the return type, just as `Option.None` does:
+  `return found ? item : Option.None;`.
 * **Hand-written sum types.** An abstract base with a private constructor, nested derived types and a `Match`
   method becomes a `closed` class or record and a `switch`, as shown for
   [Funcky.DiscriminatedUnion](#funckydiscriminatedunion-is-retired) below.
 
-`Match` stays the better choice in four cases: a project compiled with an older language version, an
-`Either<T, T>` or a `Result<Exception>` (a type pattern cannot tell their cases apart), an `Option<object>` (where
-an `object x` arm also catches `None`), and `EitherOrBoth`, which is not a union.
+`Match` stays the only choice for a project compiled with an older language version and for `EitherOrBoth`, which
+is not a union.
 
 ### JSON serialization
 

@@ -46,25 +46,42 @@ Either<OrderError, Order> alsoRight = order;                    // implicit conv
 Either<OrderError, Order> viaReturn = Either<OrderError>.Return(order);
 
 Either<OrderError, Order> left = Either<OrderError, Order>.Left(new OutOfStock(productId, available: 0));
-Either<OrderError, Order> alsoLeft = new OutOfStock(productId, available: 0); // implicit conversion from L
+Either<OrderError, Order> shorterLeft = Either.Left(error);   // error is an OrderError, Order comes from the target
 ```
 
-Both type parameters are constrained to `notnull`. An either is a union of its two sides, so a value of either type
-converts to it. When both sides have the same type, as in `Either<string, string>`, the conversion would be
-ambiguous and is a compile error, so such an either is always built with `Left` or `Right`.
+Both type parameters are constrained to `notnull`. `Either.Left(value)` and `Either.Right(value)` only need the type of
+the side they create: they return the case types `Left<L>` and `Right<R>`, which convert to an either with any type on
+the other side. That makes them the short way to return either side, also from a conditional:
 
-The union also lets a `switch` expression name the sides; the compiler checks that both are handled:
+```cs
+Either<OrderError, Order> Reserve(Product product, int quantity)
+    => product.Stock >= quantity
+        ? Either.Right(new Order(product, quantity))
+        : Either.Left<OrderError>(new OutOfStock(product.Id, product.Stock));
+```
+
+The cases are generic structs, and those are invariant: a `Left<OutOfStock>` does not convert to an
+`Either<OrderError, …>`, even though `OutOfStock` is an `OrderError`. Pass the base type as the type argument, as
+above, when the value is of a derived type.
+
+The implicit conversion from `R` is the one Funcky has always had. When both sides have the same type, as in
+`Either<string, string>`, it is ambiguous and a compile error, so such an either is built with `Left` or `Right`.
+
+An either is a union of its two cases, so a `switch` expression can name the sides; the compiler checks that both
+are handled:
 
 ```cs
 string message = PlaceOrder(customerId, productId, quantity) switch
 {
-    OrderError error => $"Failed: {error}",
-    Order order => $"Placed {order.Id}",
+    Left<OrderError>(var error) => $"Failed: {error}",
+    Right<Order>(var order) => $"Placed {order.Id}",
 };
 ```
 
-When both sides have the same type, a type pattern cannot tell them apart and always tests the left side. Use
-`Match` for such an either.
+The cases are different types even when the sides are not, so the same works for an `Either<string, string>`. A type
+pattern on the left value goes inside the case: `Left<OrderError>(OutOfStock outOfStock) => …`. As for
+[options](./option.md#or-with-a-switch), C# 15 needs the type arguments of `Left<…>` and `Right<…>`; `Match` is the
+shorter form while the language cannot infer them.
 
 `Either<L, R>` has no valid `default`. The struct is marked `[NonDefaultable]`, [λ1009](./analyzer-rules/λ1009.md)
 built into the `Funcky` package reports an error for `default(Either<…>)`, and any operation on such a value throws `NotSupportedException` at runtime.

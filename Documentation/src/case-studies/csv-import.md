@@ -122,15 +122,12 @@ Console.WriteLine(Report(transactions));
 The strict policy rejects the file at the first broken line. `Sequence` turns an
 `IEnumerable<Either<TLeft, TRight>>` inside out into an `Either<TLeft, IReadOnlyList<TRight>>`: either all
 lines were right and you get the list, or you get the first left. It stops enumerating at that line, so a
-broken line early in a large file costs nothing further. An `Either` is a union of its two sides, so a `switch`
-expression names them by type and produces the message or the report; the compiler checks that both are handled:
+broken line early in a large file costs nothing further. `Match` then produces the message or the report:
 
 ```cs
-Console.WriteLine(lines.Sequence() switch
-{
-    ImportError error => $"import rejected, line {error.LineNumber}: {error.Message}",
-    IReadOnlyList<Transaction> imported => Report(imported),
-});
+Console.WriteLine(lines.Sequence().Match(
+    left: error => $"import rejected, line {error.LineNumber}: {error.Message}",
+    right: Report));
 ```
 
 Both policies consume the same lazily built `lines`. The parser does not know which policy will be applied,

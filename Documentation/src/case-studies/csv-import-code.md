@@ -42,11 +42,9 @@ Console.WriteLine(Report(transactions));
 
 Console.WriteLine();
 Console.WriteLine("== Strict import: all or nothing ==");
-Console.WriteLine(lines.Sequence() switch
-{
-    ImportError error => $"import rejected, line {error.LineNumber}: {error.Message}",
-    IReadOnlyList<Transaction> imported => Report(imported),
-});
+Console.WriteLine(lines.Sequence().Match(
+    left: error => $"import rejected, line {error.LineNumber}: {error.Message}",
+    right: Report));
 
 static Either<ImportError, Transaction> ParseLine(ValueWithIndex<string> line)
     => line.Value.Split(',') is [var date, var description, var amount]

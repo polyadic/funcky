@@ -178,16 +178,16 @@ PlaceOrder(request).Match(
     ok: order => Results.Created($"/orders/{order.Id}", order));
 ```
 
-Since C# 15 a `Result<T>` is a union of its value and the exception, so a `switch` expression merges the tracks
-just as well, and its arms can tell failures apart by their type. The compiler checks that both tracks end
+Since C# 15 a `Result<T>` is a union of the cases `Ok<T>` and `Error`, so a `switch` expression merges the tracks
+just as well, and its arms can tell failures apart by the type of the exception. The compiler checks that both tracks end
 somewhere:
 
 ```cs
 IResult response = PlaceOrder(request) switch
 {
-    Order order => Results.Created($"/orders/{order.Id}", order),
-    OutOfStockException outOfStock => Results.Conflict(outOfStock.Message),
-    Exception exception => Results.BadRequest(exception.Message),
+    Ok<Order>(var order) => Results.Created($"/orders/{order.Id}", order),
+    Error(OutOfStockException outOfStock) => Results.Conflict(outOfStock.Message),
+    Error(var exception) => Results.BadRequest(exception.Message),
 };
 ```
 

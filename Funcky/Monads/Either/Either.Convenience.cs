@@ -4,6 +4,12 @@ public readonly partial struct Either<TLeft, TRight>
 {
     public static implicit operator Either<TLeft, TRight>(TRight right) => Right(right);
 
+    /// <summary>Converts the left case to an either, so <c>Either.Left(error)</c> works for any right type, also on compilers without union support.</summary>
+    public static implicit operator Either<TLeft, TRight>(Left<TLeft> left) => new(left.Value);
+
+    /// <summary>Converts the right case to an either, so <c>Either.Right(value)</c> works for any left type, also on compilers without union support.</summary>
+    public static implicit operator Either<TLeft, TRight>(Right<TRight> right) => new(right.Value);
+
     /// <summary>Transforms the left value. Returns the original value when it's right.</summary>
     [Pure]
     public Either<TResult, TRight> SelectLeft<TResult>(Func<TLeft, TResult> selector)
