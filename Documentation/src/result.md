@@ -85,6 +85,20 @@ through unchanged with its exception intact. There is no `try` and no `catch`, a
 tells the caller that it can fail. Compare that with the exception-based version, where the only way to know
 which exceptions a method throws is to read its body.
 
+### Casting the value with `DownCast`
+
+`DownCast` is a step of that kind: it keeps the value if it has the requested type and turns the result into an
+`Error` otherwise. The error holds an `InvalidCastException` that names both types, with a stack trace that starts
+where `DownCast` was called. An existing error passes through unchanged:
+
+```cs
+Result<Invoice> invoice = LoadDocument(path).DownCast<Invoice>();
+```
+
+As with options, the test is the one of the `is` operator, and an upcast is a `Select` with an explicit lambda
+return type: `result.Select(object (value) => value)`. The static `DownCast<T>.From(result)` and
+`UpCast<T>.From(result)` remain.
+
 ## Recovering from an error
 
 `OrElse` and `GetOrElse` have two overloads each. The one that takes a plain fallback discards the exception,

@@ -256,3 +256,6 @@ static Funcky.Monads.Right<TRight>.operator !=(Funcky.Monads.Right<TRight> left,
 static Funcky.Monads.Right<TRight>.operator ==(Funcky.Monads.Right<TRight> left, Funcky.Monads.Right<TRight> right) -> bool
 static Funcky.Monads.Some<TItem>.operator !=(Funcky.Monads.Some<TItem> left, Funcky.Monads.Some<TItem> right) -> bool
 static Funcky.Monads.Some<TItem>.operator ==(Funcky.Monads.Some<TItem> left, Funcky.Monads.Some<TItem> right) -> bool
+Funcky.Monads.Either<TLeft, TRight>.DownCast<TResult>(System.Func<TLeft>! failedCast) -> Funcky.Monads.Either<TLeft, TResult>
+Funcky.Monads.Option<TItem>.DownCast<TResult>() -> Funcky.Monads.Option<TResult>
+Funcky.Monads.Result<TValidResult>.DownCast<TResult>() -> Funcky.Monads.Result<TResult>

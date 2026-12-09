@@ -97,6 +97,13 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `Option<int> x = Option.None;`, `return found ? item : Option.None;`. An implicit conversion from `None` to
   `Option<T>` makes it work on compilers without union support too. Together with `Either.Left`, `Either.Right` and
   `Result.Error` this replaces the constructor ideas of #809; collection expressions for options (#760) are not added.
+* `Option<T>`, `Result<T>` and `Either<L, R>` get a fluent `DownCast<TResult>()` (on `Either` with a `failedCast`
+  argument for the left value), so a downcast no longer interrupts a method chain:
+  `source.LeftOrNone().DownCast<Exists>().Select(…)`. The cast uses the `is` test, so unlike the static
+  `DownCast<T>.From`, which stays, it also works for value types and interfaces. A failed `Result` cast now carries an
+  `InvalidCastException` that names both types. There is no fluent `UpCast`, because C# cannot express its constraint
+  on an instance method; an upcast is `Select` with an explicit lambda return type, `option.Select(object (x) => x)`,
+  and `UpCast<T>.From` stays.
 * Fix: the built-in analyzer λ1009 no longer reports `default(...)` in generated code. The System.Text.Json source
   generator of .NET 8 writes `default(...)` into the metadata of every constructor parameter, so a positional record
   with an `Either` or a `Result` in a source generated context did not compile.

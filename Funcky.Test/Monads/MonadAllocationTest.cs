@@ -2,11 +2,12 @@
 namespace Funcky.Test.Monads;
 
 /// <summary>Select and SelectMany of the struct monads allocate nothing themselves; the selectors here are static lambdas, which the compiler caches.</summary>
+/// <remarks>The tests only run in a Release build, as CI does: in a Debug build the unoptimized code allocates.</remarks>
 public sealed class MonadAllocationTest
 {
     private const int Iterations = 1000;
 
-    [Fact]
+    [ReleaseOnlyFact]
     public void OptionSelectAndSelectManyDoNotAllocate()
         => AssertNoAllocation(static () =>
         {
@@ -19,7 +20,7 @@ public sealed class MonadAllocationTest
             _ = some.SelectMany(static _ => Option<int>.None, static (x, y) => x + y);
         });
 
-    [Fact]
+    [ReleaseOnlyFact]
     public void EitherSelectAndSelectManyDoNotAllocate()
         => AssertNoAllocation(static () =>
         {
@@ -32,7 +33,7 @@ public sealed class MonadAllocationTest
             _ = right.SelectMany(static x => Either<int, int>.Left(x), static (x, y) => x + y);
         });
 
-    [Fact]
+    [ReleaseOnlyFact]
     public void ResultSelectAndSelectManyDoNotAllocate()
     {
         // The error result is created once, outside the measured loop: creating one captures a stack trace.
@@ -48,7 +49,7 @@ public sealed class MonadAllocationTest
         });
     }
 
-    [Fact]
+    [ReleaseOnlyFact]
     public void QueryExpressionsOverOptionsDoNotAllocate()
         => AssertNoAllocation(static () =>
         {
@@ -56,6 +57,24 @@ public sealed class MonadAllocationTest
                 from y in Option.Some(2)
                 select x + y;
         });
+
+    [ReleaseOnlyFact]
+    public void DownCastBetweenReferenceTypesDoesNotAllocate()
+    {
+        // The values are created once, outside the measured loop.
+        object text = "hello world";
+        var option = Option.Some(text);
+        var result = Result.Ok(text);
+        var either = Either<int, object>.Right(text);
+        AssertNoAllocation(() =>
+        {
+            _ = option.DownCast<string>();
+            _ = option.DownCast<Uri>();
+            _ = result.DownCast<string>();
+            _ = either.DownCast<string>(failedCast: static () => 0);
+            _ = either.DownCast<Uri>(failedCast: static () => 0);
+        });
+    }
 
     private static void AssertNoAllocation(Action action)
     {
