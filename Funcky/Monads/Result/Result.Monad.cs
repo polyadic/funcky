@@ -32,9 +32,11 @@ public readonly partial struct Result<TValidResult>
             return SelectError<TResult>();
         }
 
-        var selected = selector(_result);
+        // The receiver is passed by reference: the selector can replace the variable it lives in, so read the value first.
+        var result = _result;
+        var selected = selector(result);
         return selected._state == Result<TSelectedResult>.State.Ok
-            ? new Result<TResult>(resultSelector(_result, selected._result))
+            ? new Result<TResult>(resultSelector(result, selected._result))
             : selected.SelectError<TResult>();
     }
 

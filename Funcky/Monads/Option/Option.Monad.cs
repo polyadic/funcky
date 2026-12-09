@@ -28,9 +28,11 @@ public readonly partial struct Option<TItem>
             return Option<TResult>.None;
         }
 
-        var selected = selector(_item);
+        // The receiver is passed by reference: the selector can replace the variable it lives in, so read the item first.
+        var item = _item;
+        var selected = selector(item);
         return selected._hasItem
-            ? new Option<TResult>(resultSelector(_item, selected._item))
+            ? new Option<TResult>(resultSelector(item, selected._item))
             : Option<TResult>.None;
     }
 }

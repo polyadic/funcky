@@ -39,6 +39,20 @@ public sealed partial class OptionTest
             ? true.ToProperty()
             : CheckAssert.Equal(Option.FromNullable(input).SelectMany(function), function(input));
 
+    [Fact]
+    public void SelectManyPassesTheOriginalItemToTheResultSelectorEvenIfTheSelectorReplacesTheReceiver()
+    {
+        var option = Option.Some(1);
+        var sum = option.SelectMany(
+            _ =>
+            {
+                option = Option.Some(100);
+                return Option.Some(2);
+            },
+            (item, selected) => item + selected);
+        Assert.Some(3, sum);
+    }
+
     private static Func<TItem, Option<TItem>> Combine<TItem>(Func<TItem, Option<TItem>> functionA, Func<TItem, Option<TItem>> functionB)
         where TItem : notnull
         => input
