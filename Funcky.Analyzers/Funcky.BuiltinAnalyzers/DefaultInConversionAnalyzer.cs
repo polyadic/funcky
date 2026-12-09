@@ -64,9 +64,13 @@ public sealed class DefaultInConversionAnalyzer : DiagnosticAnalyzer
                 }
             };
 
+    /// <summary>Only the conversions that wrap a value (<c>T</c> to <c>Some</c>, <c>Ok</c> or <c>Right</c>, <c>L</c> to <c>Left</c>)
+    /// take their parameter type from a type parameter of the monad. A conversion from a case type such as <c>None</c>
+    /// produces the empty monad, so a <c>default</c> in its operand is exactly what the author meant.</summary>
     private static bool IsUserDefinedConversionTo(IConversionOperation conversion, ImmutableArray<INamedTypeSymbol> monadTypes)
-        => conversion.Conversion is { IsUserDefined: true, MethodSymbol.ContainingType: var operatorOwner }
-           && monadTypes.Contains(operatorOwner.OriginalDefinition, SymbolEqualityComparer.Default);
+        => conversion.Conversion is { IsUserDefined: true, MethodSymbol: { ContainingType: var operatorOwner } method }
+           && monadTypes.Contains(operatorOwner.OriginalDefinition, SymbolEqualityComparer.Default)
+           && method.OriginalDefinition.Parameters is [{ Type: ITypeParameterSymbol }];
 
     /// <summary>Walks the branches of the converted expression and yields every <c>default</c> literal that ends up
     /// as the value of the expression. Other expressions are opaque: they either have an explicit type or the author

@@ -35,6 +35,17 @@ public sealed class OptionNoneTest
     }
 
     [Fact]
+    public void ADefaultNextToItIsNone()
+    {
+        // Both branches are None: the default literal is default(None), not a wrapped default(int), so λ0004 stays silent.
+        Assert.None(Pick(true));
+        Assert.None(Pick(false));
+
+        static Option<int> Pick(bool condition)
+            => condition ? Option.None : default;
+    }
+
+    [Fact]
     public void WorksAsAnArgument()
     {
         Assert.Equal(7, GetOrElse(Option.None, 7));
