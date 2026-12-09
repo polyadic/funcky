@@ -19,6 +19,6 @@
 		<DefineConstants>$(DefineConstants);SHUFFLE_EXTENSION;ASYNC_SUPPORTED</DefineConstants>
 	</PropertyGroup>
 	<PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
-		<DefineConstants>$(DefineConstants);INDEX_OF_CHAR_COMPARISON_RANGE;INDEX_OF_RUNE</DefineConstants>
+		<DefineConstants>$(DefineConstants);INDEX_OF_CHAR_COMPARISON_RANGE;INDEX_OF_RUNE;JSON_CONVERTER_OPEN_GENERIC</DefineConstants>
 	</PropertyGroup>
 </Project>

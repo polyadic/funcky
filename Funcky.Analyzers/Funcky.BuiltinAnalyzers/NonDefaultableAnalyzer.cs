@@ -29,7 +29,9 @@ public sealed class NonDefaultableAnalyzer : DiagnosticAnalyzer
 
     public override void Initialize(AnalysisContext context)
     {
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics);
+        // Generated code is skipped: its author cannot change it, and the System.Text.Json source generator of .NET 8 writes
+        // default(...) for the metadata of every constructor parameter, so a positional record with an Either would not compile.
+        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterOperationAction(AnalyzeDefaultValueOperation, OperationKind.DefaultValue);
         context.RegisterOperationAction(AnalyzeObjectCreationOperation, OperationKind.ObjectCreation);

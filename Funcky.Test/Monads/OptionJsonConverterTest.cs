@@ -106,6 +106,25 @@ public sealed class OptionJsonConverterTest
         Assert.Throws<NotSupportedException>(() => JsonSerializer.Serialize(dictionary, Options));
     }
 
+#if JSON_CONVERTER_OPEN_GENERIC
+    [Fact]
+    public void SerializesWithoutRegisteringTheConverter()
+    {
+        Assert.Equal("null", JsonSerializer.Serialize(Option<int>.None));
+        Assert.Equal("42", JsonSerializer.Serialize(Option.Some(42)));
+        Assert.Equal(
+            """{"BloodType":"B-","EmergencyContact":{"FirstName":"Peter","LastName":"Pan"}}""",
+            JsonSerializer.Serialize(new MedicalId(bloodType: "B-", emergencyContact: new Person("Peter", "Pan"))));
+    }
+
+    [Fact]
+    public void DeserializesWithoutRegisteringTheConverter()
+    {
+        Assert.None(JsonSerializer.Deserialize<Option<int>>("null"));
+        Assert.Some(42, JsonSerializer.Deserialize<Option<int>>("42"));
+    }
+#endif
+
     private sealed record Person
     {
         public Person(string firstName, string lastName)

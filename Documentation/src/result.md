@@ -124,6 +124,22 @@ IActionResult response = PlaceOrder(customerId, productId, quantity).Match(
 [λ1005](./analyzer-rules/λ1005.md) to [λ1007](./analyzer-rules/λ1007.md) flag `Match` calls that should have been
 `GetOrElse` or `OrElse`.
 
+A result is also a union of its value and `Exception`, so a `switch` expression works too, and the compiler checks
+that both cases are handled. Because the error case is a plain exception, you can match on its type right away:
+
+```cs
+IActionResult response = PlaceOrder(customerId, productId, quantity) switch
+{
+    Order order => Created(order),
+    OutOfStockException outOfStock => Conflict(outOfStock.Message),
+    Exception exception => BadRequest(exception.Message),
+};
+```
+
+The union also converts both cases: `Result<Order> result = order;` and `Result<Order> failed = exception;`. The second
+sets the exception's stack trace, as `Result<T>.Error` does. For a `Result<Exception>` a type pattern cannot tell the
+cases apart and always tests the value; use `Match` there.
+
 ### `GetOrThrow`
 
 `Result<T>` is often the right type inside your code and the wrong type at the edge, for example in a
@@ -186,6 +202,35 @@ lists as separate parameters.
 `Result<Option<T>>` becomes `Option<Result<T>>`, `Result<Either<L, R>>` becomes `Either<L, Result<R>>`, and so on
 for `Lazy<T>`, `Reader<E, T>` and `IEnumerable<T>`. The same operations exist in the other direction on
 `Option<T>`, so `Option<Result<T>>.Sequence()` gives you a `Result<Option<T>>`.
+
+## Serializing to JSON
+
+System.Text.Json writes a result as an object with an `Ok` or an `Error` property. On .NET 11 nothing has to be
+registered; on older frameworks register the converter as described for [Option](./option.md#serializing-to-json). The
+error is written as the exception's type name and message:
+
+```cs
+JsonSerializer.Serialize(Result.Ok(42));
+// {"Ok":42}
+
+JsonSerializer.Serialize(Result<int>.Error(new InvalidOperationException("boom")));
+// {"Error":{"Type":"System.InvalidOperationException","Message":"boom"}}
+```
+
+Reading an error back gives a result holding a `DeserializedException` with the original `TypeName` and `Message`.
+The original exception type is never created from JSON: letting the input pick a type to instantiate would let it pick
+which code runs. Writing a `DeserializedException` writes its `TypeName` again, so the JSON stays the same across any
+number of round trips. Unknown properties of the error object are ignored, so other services may add their own.
+
+```cs
+var result = JsonSerializer.Deserialize<Result<int>>(json);
+result.Switch(
+    error: error => logger.LogWarning("{Type}: {Message}", ((DeserializedException)error).TypeName, error.Message),
+    ok: value => Use(value));
+```
+
+The property names follow `PropertyNamingPolicy`, and a source generated context needs the payload type as well, as
+described for [Option](./option.md#serializing-to-json).
 
 ## Where to go next
 

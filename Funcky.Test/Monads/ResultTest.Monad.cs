@@ -40,6 +40,20 @@ public sealed partial class ResultTest
             ? true.ToProperty()
             : CheckAssert.Equal(Result.Return(input).SelectMany(selector), selector(input));
 
+    [Fact]
+    public void SelectManyPassesTheOriginalValueToTheResultSelectorEvenIfTheSelectorReplacesTheReceiver()
+    {
+        var result = Result.Ok(1);
+        var sum = result.SelectMany(
+            _ =>
+            {
+                result = Result.Ok(100);
+                return Result.Ok(2);
+            },
+            (value, selected) => value + selected);
+        Assert.Ok(3, sum);
+    }
+
     private static Func<TItem, Result<TItem>> Combine<TItem>(Func<TItem, Result<TItem>> functionA, Func<TItem, Result<TItem>> functionB)
         where TItem : notnull
         => input

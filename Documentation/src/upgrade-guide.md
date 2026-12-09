@@ -95,6 +95,47 @@ A project that still references System.Linq.Async 5 or 6 next to Funcky.Async 2.
 `System.Linq.AsyncEnumerable`. Upgrade that reference to System.Linq.Async 7, which forwards to the same package, or
 drop it. A project that cannot stays on Funcky.Async 1.x, which receives no new features.
 
+### Option, Either and Result are unions
+
+With C# 15 the three monads are unions, so a `switch` can name their cases and is checked for exhaustiveness:
+`option switch { int n => …, None => … }`, `either switch { string left => …, int right => … }` and
+`result switch { int value => …, Exception error => … }`. They stay structs with the same size, and nothing new
+allocates. Most code keeps compiling unchanged. Watch for these changes:
+
+* **New conversions.** A left value converts to an `Either` (`Either<string, int> e = "oops";`) and an exception
+  converts to a `Result` (`Result<int> r = exception;`). Overload resolution can now pick these conversions. In
+  particular, `result.Equals(null)` and `either.Equals(null)` now bind to `Equals(Result<T>)` or `Equals(Either<L, R>)` and
+  throw `ArgumentNullException`. Nullable analysis reports it as CS8625. Write `Equals((object?)null)` if you really
+  mean it.
+* **Type patterns test the cases.** `option is Option<int>` on a value whose static type is already `Option<int>` is
+  the error CS8121 now, because `Option<int>` is not a case of itself. Drop such a test, it was always true. On an
+  `object`, `value is Option<int>` still tests the type.
+* **Identical cases.** For an `Either<T, T>` or a `Result<Exception>` a type pattern always tests the first case. Use
+  `Match` there.
+* **`is object`, `is { }` and `is not null` match `None`.** On a union these patterns only ask whether the value is
+  in a case, and `None` is a case, so they are `false` only for a `default` `Either` or `Result`. The same goes for an
+  `object x` arm in a `switch` over an `Option<object>`. Test for a value with `is int n`, `is [var n]` or `Match`.
+* **A new type `None`** in `Funcky.Monads` is the empty case of an option. It can clash with a type of the same name
+  in your code. Qualify one of them if that happens.
+
+### JSON serialization
+
+`Option<T>`, `Either<L, R>` and `Result<T>` now have System.Text.Json converters that work with reflection, a source
+generated `JsonSerializerContext` and native AOT. On .NET 11 the types carry them, so they serialize without any
+registration. On older frameworks register them, as described for [Option](./option.md#serializing-to-json). Check
+what you send over the wire:
+
+* **`Option<T>`** keeps its format: `Some` writes the value, `None` writes `null`. If you registered
+  `OptionJsonConverter` you can keep the registration (on .NET 11 you can also remove it). If you did not, your JSON
+  on .NET 11 changes from `{}` to the value.
+* **`Either<L, R>`** writes `{"Left":…}` or `{"Right":…}` instead of `{}`.
+* **`Result<T>`** writes `{"Ok":…}` or `{"Error":{"Type":"…","Message":"…"}}` instead of `{}`. Reading an error gives
+  a [`DeserializedException`](./result.md#serializing-to-json), never the original exception type.
+
+The property names follow `PropertyNamingPolicy`, so `JsonSerializerDefaults.Web` writes `left`, `ok`, `error` and so
+on. A source generated context needs the payload types as well, for example `[JsonSerializable(typeof(int))]` next to
+the type holding an `Option<int>`.
+
 ### Analyzer rules
 
 Funcky.Analyzers 3.0.0 retires [λ1202](./analyzer-rules/analyzer-rules.md#removed-rules) and λ1203, because the forms

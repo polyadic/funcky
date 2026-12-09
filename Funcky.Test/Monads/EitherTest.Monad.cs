@@ -36,6 +36,20 @@ public sealed partial class EitherTest
     public Property LeftIdentityHoldsWithReferenceTypes(global::FsCheck.NonNull<string> input, Func<string, Either<string, string>> selector)
         => CheckAssert.Equal(Either<string>.Return(input.Get).SelectMany(selector), selector(input.Get));
 
+    [Fact]
+    public void SelectManyPassesTheOriginalRightToTheResultSelectorEvenIfTheSelectorReplacesTheReceiver()
+    {
+        var either = Either<string, int>.Right(1);
+        var sum = either.SelectMany(
+            _ =>
+            {
+                either = Either<string, int>.Right(100);
+                return Either<string, int>.Right(2);
+            },
+            (right, selected) => right + selected);
+        Assert.Right(3, sum);
+    }
+
     private static Func<TItem, Either<TItem, TItem>> Combine<TItem>(Func<TItem, Either<TItem, TItem>> functionA, Func<TItem, Either<TItem, TItem>> functionB)
         where TItem : notnull
         => input
