@@ -246,12 +246,13 @@ Studio with the same compiler) and report for C# 15 only. Older SDKs keep runnin
    `abstract` and writes into the type what the generator produced: `Match` and `Switch` as a `switch` over the
    cases, with the same signatures, the `Partition` extension if you set `GeneratePartitionExtension`, and the
    `[JsonDerivedType]` attributes the generator added (see below). Callers, including those in other assemblies, keep
-   compiling and the behaviour does not change.
+   compiling and the behaviour does not change. Where `#if` decides about the attribute or a case, or a target
+   framework of a multi-targeting project does not support `closed`, the diagnostic stays without a fix.
 3. Apply **FDU0002** to the calls: `dotnet format analyzers --diagnostics FDU0002 --severity info`. It turns `Match`
-   into a `switch` expression and `Switch` into a `switch` statement. Where the result would not be equivalent, the
-   diagnostic stays without a fix and you rewrite that call by hand: a `Match` lambda with more than a `return`, a
-   `Switch` lambda that returns early, an `async` lambda, an argument with side effects (a property or a method call
-   that yields the delegate), a call on a case type instead of the base, and a call inside an expression tree.
+   into a `switch` expression and `Switch` into a `switch` statement. Where the result would not be equivalent, for
+   example a `Match` lambda with more than a `return` or a handler that `Match` evaluated up front but a `switch`
+   would skip, the diagnostic stays without a fix and you rewrite that call by hand. The
+   [readme](https://github.com/polyadic/funcky-discriminated-union#call-sites) lists these cases.
 4. Once nothing calls the written-out `Match` and `Switch` any more, delete them and remove the package reference.
 
 Run them in this order: FDU0002 only reports on a `closed` type, so the declarations come first. Between the steps
