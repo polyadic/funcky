@@ -150,3 +150,21 @@ public static class Either<TLeft>
         where TRight : notnull
         => Either<TLeft, TRight>.Right(right);
 }
+
+/// <summary>Creates the cases of an <see cref="Either{TLeft, TRight}"/> with only the type of the given side, so the other
+/// side's type comes from the target: <c>Either&lt;OrderError, Order&gt; Find(…) => Either.Left(error);</c>. The cases are invariant,
+/// so a value of a derived type needs the base type as type argument: <c>Either.Left&lt;OrderError&gt;(new NotFound(id))</c>.</summary>
+public static class Either
+{
+    /// <summary>Creates the left case, which converts to an either with any right type.</summary>
+    [Pure]
+    public static Left<TLeft> Left<TLeft>(TLeft left)
+        where TLeft : notnull
+        => new(left);
+
+    /// <summary>Creates the right case, which converts to an either with any left type.</summary>
+    [Pure]
+    public static Right<TRight> Right<TRight>(TRight right)
+        where TRight : notnull
+        => new(right);
+}

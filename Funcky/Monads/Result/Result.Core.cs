@@ -179,6 +179,12 @@ public readonly partial struct Result<TValidResult> : IEquatable<Result<TValidRe
 
 public static partial class Result
 {
+    /// <summary>Creates the failed case, which converts to a result of any value type: <c>Result&lt;Order&gt; Load(…) => Result.Error(exception);</c>.</summary>
+    /// <remarks>The conversion sets the stack trace of the exception if it has none, like <see cref="Result{TValidResult}.Error"/>.</remarks>
+    [Pure]
+    public static Error Error(Exception exception)
+        => new(exception);
+
     [Pure]
     public static Result<TValidResult> Ok<TValidResult>(TValidResult result)
         where TValidResult : notnull

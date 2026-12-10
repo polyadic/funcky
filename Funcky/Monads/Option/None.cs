@@ -1,7 +1,7 @@
 namespace Funcky.Monads;
 
 /// <summary>The case of an empty <see cref="Option{TItem}"/>. It lets a <c>switch</c> over an option name both cases:
-/// <code>option switch { int value => …, None => … }</code></summary>
+/// <code>option switch { Some&lt;int&gt;(var number) =&gt; …, None =&gt; … }</code></summary>
 /// <remarks><see cref="Option{TItem}.None"/> stays the way to create an empty option; a <see cref="None"/> converts to any option.</remarks>
 public readonly struct None : IEquatable<None>
 {

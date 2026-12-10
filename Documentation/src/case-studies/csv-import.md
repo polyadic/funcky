@@ -141,7 +141,7 @@ The imported transactions feed a small report. Each line of it is one Funcky ope
 
 ```cs
 static string Report(IReadOnlyList<Transaction> transactions)
-    => Sequence
+    => Enumerable
         .Return(
             $"{transactions.Count} transactions imported",
             MonthlyTotals(transactions),
