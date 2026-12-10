@@ -8,11 +8,9 @@
         <OutputType>Exe</OutputType>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.NET.Test.Sdk" />
         <PackageReference Include="xunit.v3" />
         <!-- CI runs these tests against every major version of xunit.v3 that Funcky.Xunit.v3 accepts, e.g. -p:XunitV3Version=2.* -->
         <PackageReference Update="xunit.v3" VersionOverride="$(XunitV3Version)" Condition="'$(XunitV3Version)' != ''" />
-        <PackageReference Include="xunit.runner.visualstudio" />
     </ItemGroup>
     <PropertyGroup>
         <DefineConstants>$(DefineConstants);XUNIT_V3</DefineConstants>

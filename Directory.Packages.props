@@ -29,17 +29,13 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
   </ItemGroup>
   <ItemGroup Label="Test Dependencies">
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <!-- Funcky.Xunit.Test tests the xunit v2 package and stays on xunit v2. -->
+    <!-- Every test project runs on Microsoft.Testing.Platform (see global.json). Funcky.Xunit.Test tests the xunit v2
+         package and stays on xunit v2, which has no Microsoft.Testing.Platform support of its own: YTest.MTP.XUnit2 adds it. -->
     <PackageVersion Include="xunit" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
-    <!-- Funcky.Xunit.v3.Test compiles against the floor of Funcky.Xunit.v3's xunit.v3 range; CI tests the newer majors. -->
-    <PackageVersion Include="xunit.v3" Version="1.0.1" />
-    <!-- The other test projects. mtp-off: they run under VSTest, because Microsoft.Testing.Platform mode in global.json
-         applies to every test project, and neither xunit v2 nor xunit.v3 1.0.1 runs under it on the .NET 11 SDK. -->
-    <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageVersion Include="YTest.MTP.XUnit2" Version="1.0.3" />
+    <!-- The xunit.v3 compatibility job in CI runs Funcky.Xunit.v3.Test against the floor and every major of Funcky.Xunit.v3's range. -->
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="FsCheck.Xunit.v3" Version="3.6.0" />
-    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Verify.XunitV3" Version="31.12.5" />
     <PackageVersion Include="Verify.SourceGenerators" Version="2.5.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis" Version="5.12.0" />
