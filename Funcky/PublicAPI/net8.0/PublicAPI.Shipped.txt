@@ -138,14 +138,12 @@ Funcky.Monads.Result<TValidResult>.GetOrElse(TValidResult fallback) -> TValidRes
 Funcky.Monads.Result<TValidResult>.GetOrThrow() -> TValidResult
 Funcky.Monads.Result<TValidResult>.Inspect(System.Action<TValidResult>! inspector) -> Funcky.Monads.Result<TValidResult>
 Funcky.Monads.Result<TValidResult>.InspectError(System.Action<System.Exception!>! inspector) -> Funcky.Monads.Result<TValidResult>
-Funcky.Monads.Result<TValidResult>.Match<TMatchResult>(System.Func<TValidResult, TMatchResult>! ok, System.Func<System.Exception!, TMatchResult>! error) -> TMatchResult
 Funcky.Monads.Result<TValidResult>.OrElse(Funcky.Monads.Result<TValidResult> fallback) -> Funcky.Monads.Result<TValidResult>
 Funcky.Monads.Result<TValidResult>.OrElse(System.Func<System.Exception!, Funcky.Monads.Result<TValidResult>>! fallback) -> Funcky.Monads.Result<TValidResult>
 Funcky.Monads.Result<TValidResult>.Result() -> void
 Funcky.Monads.Result<TValidResult>.Select<TResult>(System.Func<TValidResult, TResult>! selector) -> Funcky.Monads.Result<TResult>
 Funcky.Monads.Result<TValidResult>.SelectMany<TResult>(System.Func<TValidResult, Funcky.Monads.Result<TResult>>! selector) -> Funcky.Monads.Result<TResult>
 Funcky.Monads.Result<TValidResult>.SelectMany<TSelectedResult, TResult>(System.Func<TValidResult, Funcky.Monads.Result<TSelectedResult>>! selector, System.Func<TValidResult, TSelectedResult, TResult>! resultSelector) -> Funcky.Monads.Result<TResult>
-Funcky.Monads.Result<TValidResult>.Switch(System.Action<TValidResult>! ok, System.Action<System.Exception!>! error) -> void
 Funcky.Monads.ResultExtensions
 Funcky.RequireClass<T>
 Funcky.RequireClass<T>.RequireClass() -> void
@@ -172,7 +170,6 @@ Funcky.RetryPolicies.LinearBackOffRetryPolicy.LinearBackOffRetryPolicy(int maxRe
 Funcky.RetryPolicies.LinearBackOffRetryPolicy.MaxRetries.get -> int
 Funcky.RetryPolicies.NoDelayRetryPolicy
 Funcky.RetryPolicies.NoDelayRetryPolicy.NoDelayRetryPolicy(int maxRetries) -> void
-Funcky.Sequence
 Funcky.Unit
 Funcky.Unit.CompareTo(Funcky.Unit other) -> int
 Funcky.Unit.Equals(Funcky.Unit other) -> bool
@@ -641,9 +638,6 @@ static Funcky.Monads.EitherExtensions.Traverse<TLeft, TRight, TItem>(this Funcky
 static Funcky.Monads.EitherExtensions.Traverse<TLeft, TRight, TValidResult>(this Funcky.Monads.Either<TLeft, TRight> either, System.Func<TRight, Funcky.Monads.Result<TValidResult>>! selector) -> Funcky.Monads.Result<Funcky.Monads.Either<TLeft, TValidResult>>
 static Funcky.Monads.Lazy.FromFunc<T>(System.Func<T>! valueFactory) -> System.Lazy<T>!
 static Funcky.Monads.Lazy.Return<T>(T value) -> System.Lazy<T>!
-static Funcky.Monads.Option.FromBoolean(bool boolean) -> Funcky.Monads.Option<Funcky.Unit>
-static Funcky.Monads.Option.FromBoolean<TItem>(bool boolean, System.Func<TItem>! selector) -> Funcky.Monads.Option<TItem>
-static Funcky.Monads.Option.FromBoolean<TItem>(bool boolean, TItem item) -> Funcky.Monads.Option<TItem>
 static Funcky.Monads.Option.FromNullable<TItem>(TItem? item) -> Funcky.Monads.Option<TItem!>
 static Funcky.Monads.Option.FromNullable<TItem>(TItem? item) -> Funcky.Monads.Option<TItem>
 static Funcky.Monads.Option.Return<TItem>(TItem item) -> Funcky.Monads.Option<TItem>
@@ -693,21 +687,6 @@ static Funcky.Monads.ResultExtensions.Traverse<TValidResult, T>(this Funcky.Mona
 static Funcky.Monads.ResultExtensions.Traverse<TValidResult, TEnvironment, TResult>(this Funcky.Monads.Result<TValidResult> result, System.Func<TValidResult, Funcky.Monads.Reader<TEnvironment, TResult>!>! selector) -> Funcky.Monads.Reader<TEnvironment, Funcky.Monads.Result<TResult>>!
 static Funcky.Monads.ResultExtensions.Traverse<TValidResult, TItem>(this Funcky.Monads.Result<TValidResult> result, System.Func<TValidResult, Funcky.Monads.Option<TItem>>! selector) -> Funcky.Monads.Option<Funcky.Monads.Result<TItem>>
 static Funcky.Monads.ResultExtensions.Traverse<TValidResult, TLeft, TRight>(this Funcky.Monads.Result<TValidResult> result, System.Func<TValidResult, Funcky.Monads.Either<TLeft, TRight>>! selector) -> Funcky.Monads.Either<TLeft, Funcky.Monads.Result<TRight>>
-static Funcky.Sequence.Concat<TSource>(System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<TSource>!>! sources) -> System.Collections.Generic.IEnumerable<TSource>!
-static Funcky.Sequence.Concat<TSource>(params System.Collections.Generic.IEnumerable<TSource>![]! sources) -> System.Collections.Generic.IEnumerable<TSource>!
-static Funcky.Sequence.Cycle<TResult>(TResult element) -> System.Collections.Generic.IEnumerable<TResult>!
-static Funcky.Sequence.CycleMaterialized<TSource>(System.Collections.Generic.IReadOnlyCollection<TSource>! source) -> System.Collections.Generic.IEnumerable<TSource>!
-static Funcky.Sequence.CycleRange<TSource>(System.Collections.Generic.IEnumerable<TSource>! source) -> Funcky.IBuffer<TSource>!
-static Funcky.Sequence.FromNullable<TResult>(TResult? element) -> System.Collections.Generic.IEnumerable<TResult!>!
-static Funcky.Sequence.FromNullable<TResult>(TResult? element) -> System.Collections.Generic.IEnumerable<TResult>!
-static Funcky.Sequence.RepeatMaterialized<TSource>(System.Collections.Generic.IReadOnlyCollection<TSource>! source, int count) -> System.Collections.Generic.IEnumerable<TSource>!
-static Funcky.Sequence.RepeatRange<TSource>(System.Collections.Generic.IEnumerable<TSource>! source, int count) -> Funcky.IBuffer<TSource>!
-static Funcky.Sequence.Return<TResult>(TResult element) -> System.Collections.Generic.IReadOnlyList<TResult>!
-static Funcky.Sequence.Return<TResult>(params TResult[]! elements) -> System.Collections.Generic.IReadOnlyList<TResult>!
-static Funcky.Sequence.Successors<TResult>(Funcky.Monads.Option<TResult> first, System.Func<TResult, Funcky.Monads.Option<TResult>>! successor) -> System.Collections.Generic.IEnumerable<TResult>!
-static Funcky.Sequence.Successors<TResult>(Funcky.Monads.Option<TResult> first, System.Func<TResult, TResult>! successor) -> System.Collections.Generic.IEnumerable<TResult>!
-static Funcky.Sequence.Successors<TResult>(TResult first, System.Func<TResult, Funcky.Monads.Option<TResult>>! successor) -> System.Collections.Generic.IEnumerable<TResult>!
-static Funcky.Sequence.Successors<TResult>(TResult first, System.Func<TResult, TResult>! successor) -> System.Collections.Generic.IEnumerable<TResult>!
 static Funcky.Unit.Value.get -> Funcky.Unit
 static Funcky.Unit.operator !=(Funcky.Unit left, Funcky.Unit right) -> bool
 static Funcky.Unit.operator <(Funcky.Unit left, Funcky.Unit right) -> bool
@@ -2006,3 +1985,126 @@ Funcky.Extensions.BooleanExtensions.extension(bool).Then<TItem>(TItem value) -> 
 static Funcky.Extensions.BooleanExtensions.Then<TItem>(this bool condition, System.Func<Funcky.Monads.Option<TItem>>! selector) -> Funcky.Monads.Option<TItem>
 static Funcky.Extensions.BooleanExtensions.Then<TItem>(this bool condition, System.Func<TItem>! selector) -> Funcky.Monads.Option<TItem>
 static Funcky.Extensions.BooleanExtensions.Then<TItem>(this bool condition, TItem value) -> Funcky.Monads.Option<TItem>
+Funcky.Monads.DeserializedException
+Funcky.Monads.DeserializedException.DeserializedException(string! typeName, string! message) -> void
+Funcky.Monads.DeserializedException.TypeName.get -> string!
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.HasValue.get -> bool
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Value.get -> object?
+Funcky.Monads.EitherJsonConverter
+Funcky.Monads.EitherJsonConverter.EitherJsonConverter() -> void
+Funcky.Monads.EitherJsonConverter<TLeft, TRight>
+Funcky.Monads.EitherJsonConverter<TLeft, TRight>.EitherJsonConverter() -> void
+Funcky.Monads.None
+Funcky.Monads.None.Equals(Funcky.Monads.None other) -> bool
+Funcky.Monads.None.None() -> void
+Funcky.Monads.Option<TItem>.IUnionMembers
+Funcky.Monads.Option<TItem>.IUnionMembers.Create(Funcky.Monads.None none) -> Funcky.Monads.Option<TItem>
+Funcky.Monads.Option<TItem>.IUnionMembers.HasValue.get -> bool
+Funcky.Monads.Option<TItem>.IUnionMembers.TryGetValue(out Funcky.Monads.None none) -> bool
+Funcky.Monads.Option<TItem>.IUnionMembers.Value.get -> object?
+Funcky.Monads.OptionJsonConverter<TItem>
+Funcky.Monads.OptionJsonConverter<TItem>.OptionJsonConverter() -> void
+Funcky.Monads.Result<TValidResult>.IUnionMembers
+Funcky.Monads.Result<TValidResult>.IUnionMembers.HasValue.get -> bool
+Funcky.Monads.Result<TValidResult>.IUnionMembers.Value.get -> object?
+Funcky.Monads.Result<TValidResult>.Match<TMatchResult>(System.Func<System.Exception!, TMatchResult>! error, System.Func<TValidResult, TMatchResult>! ok) -> TMatchResult
+Funcky.Monads.Result<TValidResult>.Switch(System.Action<System.Exception!>! error, System.Action<TValidResult>! ok) -> void
+Funcky.Monads.ResultJsonConverter
+Funcky.Monads.ResultJsonConverter.ResultJsonConverter() -> void
+Funcky.Monads.ResultJsonConverter<TValidResult>
+Funcky.Monads.ResultJsonConverter<TValidResult>.ResultJsonConverter() -> void
+override Funcky.Monads.EitherJsonConverter.CanConvert(System.Type! typeToConvert) -> bool
+override Funcky.Monads.EitherJsonConverter.CreateConverter(System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.Serialization.JsonConverter!
+override Funcky.Monads.EitherJsonConverter<TLeft, TRight>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Either<TLeft, TRight>
+override Funcky.Monads.EitherJsonConverter<TLeft, TRight>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Either<TLeft, TRight> value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Funcky.Monads.None.Equals(object? obj) -> bool
+override Funcky.Monads.None.GetHashCode() -> int
+override Funcky.Monads.None.ToString() -> string!
+override Funcky.Monads.OptionJsonConverter<TItem>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Option<TItem>
+override Funcky.Monads.OptionJsonConverter<TItem>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Option<TItem> value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Funcky.Monads.ResultJsonConverter.CanConvert(System.Type! typeToConvert) -> bool
+override Funcky.Monads.ResultJsonConverter.CreateConverter(System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.Serialization.JsonConverter!
+override Funcky.Monads.ResultJsonConverter<TValidResult>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Result<TValidResult>
+override Funcky.Monads.ResultJsonConverter<TValidResult>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Result<TValidResult> value, System.Text.Json.JsonSerializerOptions! options) -> void
+static Funcky.Monads.None.operator !=(Funcky.Monads.None left, Funcky.Monads.None right) -> bool
+static Funcky.Monads.None.operator ==(Funcky.Monads.None left, Funcky.Monads.None right) -> bool
+static Funcky.Monads.Option.None.get -> Funcky.Monads.None
+static Funcky.Monads.Option<TItem>.implicit operator Funcky.Monads.Option<TItem>(Funcky.Monads.None none) -> Funcky.Monads.Option<TItem>
+Funcky.Monads.Either
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Create(Funcky.Monads.Left<TLeft> left) -> Funcky.Monads.Either<TLeft, TRight>
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Create(Funcky.Monads.Right<TRight> right) -> Funcky.Monads.Either<TLeft, TRight>
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.TryGetValue(out Funcky.Monads.Left<TLeft> left) -> bool
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.TryGetValue(out Funcky.Monads.Right<TRight> right) -> bool
+Funcky.Monads.Error
+Funcky.Monads.Error.Deconstruct(out System.Exception! exception) -> void
+Funcky.Monads.Error.Equals(Funcky.Monads.Error other) -> bool
+Funcky.Monads.Error.Error() -> void
+Funcky.Monads.Error.Error(System.Exception! exception) -> void
+Funcky.Monads.Error.Exception.get -> System.Exception!
+Funcky.Monads.Left<TLeft>
+Funcky.Monads.Left<TLeft>.Deconstruct(out TLeft value) -> void
+Funcky.Monads.Left<TLeft>.Equals(Funcky.Monads.Left<TLeft> other) -> bool
+Funcky.Monads.Left<TLeft>.Left() -> void
+Funcky.Monads.Left<TLeft>.Left(TLeft value) -> void
+Funcky.Monads.Left<TLeft>.Value.get -> TLeft
+Funcky.Monads.Ok<TValidResult>
+Funcky.Monads.Ok<TValidResult>.Deconstruct(out TValidResult value) -> void
+Funcky.Monads.Ok<TValidResult>.Equals(Funcky.Monads.Ok<TValidResult> other) -> bool
+Funcky.Monads.Ok<TValidResult>.Ok() -> void
+Funcky.Monads.Ok<TValidResult>.Ok(TValidResult value) -> void
+Funcky.Monads.Ok<TValidResult>.Value.get -> TValidResult
+Funcky.Monads.Option<TItem>.IUnionMembers.Create(Funcky.Monads.Some<TItem> some) -> Funcky.Monads.Option<TItem>
+Funcky.Monads.Option<TItem>.IUnionMembers.TryGetValue(out Funcky.Monads.Some<TItem> some) -> bool
+Funcky.Monads.Result<TValidResult>.IUnionMembers.Create(Funcky.Monads.Error error) -> Funcky.Monads.Result<TValidResult>
+Funcky.Monads.Result<TValidResult>.IUnionMembers.Create(Funcky.Monads.Ok<TValidResult> ok) -> Funcky.Monads.Result<TValidResult>
+Funcky.Monads.Result<TValidResult>.IUnionMembers.TryGetValue(out Funcky.Monads.Error error) -> bool
+Funcky.Monads.Result<TValidResult>.IUnionMembers.TryGetValue(out Funcky.Monads.Ok<TValidResult> ok) -> bool
+Funcky.Monads.Right<TRight>
+Funcky.Monads.Right<TRight>.Deconstruct(out TRight value) -> void
+Funcky.Monads.Right<TRight>.Equals(Funcky.Monads.Right<TRight> other) -> bool
+Funcky.Monads.Right<TRight>.Right() -> void
+Funcky.Monads.Right<TRight>.Right(TRight value) -> void
+Funcky.Monads.Right<TRight>.Value.get -> TRight
+Funcky.Monads.Some<TItem>
+Funcky.Monads.Some<TItem>.Deconstruct(out TItem value) -> void
+Funcky.Monads.Some<TItem>.Equals(Funcky.Monads.Some<TItem> other) -> bool
+Funcky.Monads.Some<TItem>.Some() -> void
+Funcky.Monads.Some<TItem>.Some(TItem value) -> void
+Funcky.Monads.Some<TItem>.Value.get -> TItem
+override Funcky.Monads.Error.Equals(object? obj) -> bool
+override Funcky.Monads.Error.GetHashCode() -> int
+override Funcky.Monads.Error.ToString() -> string!
+override Funcky.Monads.Left<TLeft>.Equals(object? obj) -> bool
+override Funcky.Monads.Left<TLeft>.GetHashCode() -> int
+override Funcky.Monads.Left<TLeft>.ToString() -> string!
+override Funcky.Monads.Ok<TValidResult>.Equals(object? obj) -> bool
+override Funcky.Monads.Ok<TValidResult>.GetHashCode() -> int
+override Funcky.Monads.Ok<TValidResult>.ToString() -> string!
+override Funcky.Monads.Right<TRight>.Equals(object? obj) -> bool
+override Funcky.Monads.Right<TRight>.GetHashCode() -> int
+override Funcky.Monads.Right<TRight>.ToString() -> string!
+override Funcky.Monads.Some<TItem>.Equals(object? obj) -> bool
+override Funcky.Monads.Some<TItem>.GetHashCode() -> int
+override Funcky.Monads.Some<TItem>.ToString() -> string!
+static Funcky.Monads.Either.Left<TLeft>(TLeft left) -> Funcky.Monads.Left<TLeft>
+static Funcky.Monads.Either.Right<TRight>(TRight right) -> Funcky.Monads.Right<TRight>
+static Funcky.Monads.Either<TLeft, TRight>.implicit operator Funcky.Monads.Either<TLeft, TRight>(Funcky.Monads.Left<TLeft> left) -> Funcky.Monads.Either<TLeft, TRight>
+static Funcky.Monads.Either<TLeft, TRight>.implicit operator Funcky.Monads.Either<TLeft, TRight>(Funcky.Monads.Right<TRight> right) -> Funcky.Monads.Either<TLeft, TRight>
+static Funcky.Monads.Error.operator !=(Funcky.Monads.Error left, Funcky.Monads.Error right) -> bool
+static Funcky.Monads.Error.operator ==(Funcky.Monads.Error left, Funcky.Monads.Error right) -> bool
+static Funcky.Monads.Left<TLeft>.operator !=(Funcky.Monads.Left<TLeft> left, Funcky.Monads.Left<TLeft> right) -> bool
+static Funcky.Monads.Left<TLeft>.operator ==(Funcky.Monads.Left<TLeft> left, Funcky.Monads.Left<TLeft> right) -> bool
+static Funcky.Monads.Ok<TValidResult>.operator !=(Funcky.Monads.Ok<TValidResult> left, Funcky.Monads.Ok<TValidResult> right) -> bool
+static Funcky.Monads.Ok<TValidResult>.operator ==(Funcky.Monads.Ok<TValidResult> left, Funcky.Monads.Ok<TValidResult> right) -> bool
+static Funcky.Monads.Option<TItem>.implicit operator Funcky.Monads.Option<TItem>(Funcky.Monads.Some<TItem> some) -> Funcky.Monads.Option<TItem>
+static Funcky.Monads.Result.Error(System.Exception! exception) -> Funcky.Monads.Error
+static Funcky.Monads.Result<TValidResult>.implicit operator Funcky.Monads.Result<TValidResult>(Funcky.Monads.Error error) -> Funcky.Monads.Result<TValidResult>
+static Funcky.Monads.Result<TValidResult>.implicit operator Funcky.Monads.Result<TValidResult>(Funcky.Monads.Ok<TValidResult> ok) -> Funcky.Monads.Result<TValidResult>
+static Funcky.Monads.Right<TRight>.operator !=(Funcky.Monads.Right<TRight> left, Funcky.Monads.Right<TRight> right) -> bool
+static Funcky.Monads.Right<TRight>.operator ==(Funcky.Monads.Right<TRight> left, Funcky.Monads.Right<TRight> right) -> bool
+static Funcky.Monads.Some<TItem>.operator !=(Funcky.Monads.Some<TItem> left, Funcky.Monads.Some<TItem> right) -> bool
+static Funcky.Monads.Some<TItem>.operator ==(Funcky.Monads.Some<TItem> left, Funcky.Monads.Some<TItem> right) -> bool
+Funcky.Monads.Either<TLeft, TRight>.DownCast<TResult>(System.Func<TLeft>! failedCast) -> Funcky.Monads.Either<TLeft, TResult>
+Funcky.Monads.Option<TItem>.DownCast<TResult>() -> Funcky.Monads.Option<TResult>
+Funcky.Monads.Result<TValidResult>.DownCast<TResult>() -> Funcky.Monads.Result<TResult>
