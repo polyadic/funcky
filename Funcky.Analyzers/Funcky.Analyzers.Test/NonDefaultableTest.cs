@@ -139,6 +139,6 @@ public sealed class NonDefaultableTest
             },
         };
 
-        await test.RunAsync();
+        await test.RunAsync(TestContext.Current.CancellationToken);
     }
 }

@@ -8,8 +8,7 @@
         <ProjectReference Include="../Funcky/Funcky.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="FsCheck.Xunit" />
-        <PackageReference Include="xunit.extensibility.execution" />
+        <PackageReference Include="FsCheck.Xunit.v3" />
     </ItemGroup>
     <ItemGroup>
         <Compile Include="FunckyGenerators.fs" />

@@ -87,7 +87,7 @@ public sealed class ExtensionMemberCodeFixTest
         var thenDiagnostic = Assert.Single(await GetCompilerDiagnosticsAsync(documentAfterParseFix, ObsoleteMember));
         var documentAfterThenFix = await ApplyFixAsync(documentAfterParseFix, new OptionFromBooleanCodeFix(), thenDiagnostic);
 
-        var text = (await documentAfterThenFix.GetTextAsync()).ToString();
+        var text = (await documentAfterThenFix.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
         Assert.Contains("int.ParseOrNone(text)", text, StringComparison.Ordinal);
         Assert.Contains("flag.Then(number)", text, StringComparison.Ordinal);
         Assert.Equal(1, text.Split("using Funcky.Extensions;").Length - 1);

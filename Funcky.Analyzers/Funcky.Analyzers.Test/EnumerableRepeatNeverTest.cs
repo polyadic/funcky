@@ -9,7 +9,7 @@ public sealed class EnumerableRepeatNeverTest
     [Fact]
     public async Task EnumerableRepeatWithAnyNumberButZeroIssuesNoDiagnostic()
     {
-        var inputCode = await File.ReadAllTextAsync("TestCode/EnumerableRepeatWithAnyNumber.input");
+        var inputCode = await File.ReadAllTextAsync("TestCode/EnumerableRepeatWithAnyNumber.input", TestContext.Current.CancellationToken);
 
         await VerifyCS.VerifyAnalyzerAsync(inputCode);
     }

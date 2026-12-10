@@ -247,7 +247,7 @@ public sealed class PreferFlattenTest
             TestCode = inputCode + FunckyStubs,
             FixedCode = fixedCode + FunckyStubs,
             FixedState = { MarkupHandling = MarkupMode.Allow },
-        }.RunAsync();
+        }.RunAsync(TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -271,7 +271,7 @@ public sealed class PreferFlattenTest
         {
             TestState = { Sources = { inputCode, FunckyStubs } },
             FixedState = { Sources = { fixedCode, FunckyStubs } },
-        }.RunAsync();
+        }.RunAsync(TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -297,7 +297,7 @@ public sealed class PreferFlattenTest
         {
             TestState = { Sources = { inputCode, FunckyStubs } },
             FixedState = { Sources = { fixedCode, FunckyStubs } },
-        }.RunAsync();
+        }.RunAsync(TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -380,7 +380,7 @@ public sealed class PreferFlattenTest
             TestCode = inputCode + FunckyStubs,
             FixedCode = fixedCode + FunckyStubs,
             FixedState = { MarkupHandling = MarkupMode.Allow },
-        }.RunAsync();
+        }.RunAsync(TestContext.Current.CancellationToken);
     }
 
     [Fact]

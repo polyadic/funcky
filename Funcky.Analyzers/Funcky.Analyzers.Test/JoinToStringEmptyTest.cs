@@ -10,7 +10,7 @@ public sealed class JoinToStringEmptyTest
     [Fact]
     public async Task ValidUseOfJoinToStringDoesNotIssueADiagnostic()
     {
-        var inputCode = await File.ReadAllTextAsync("TestCode/ValidUseJoinToString.input");
+        var inputCode = await File.ReadAllTextAsync("TestCode/ValidUseJoinToString.input", TestContext.Current.CancellationToken);
 
         await VerifyCS.VerifyAnalyzerAsync(inputCode);
     }
@@ -18,7 +18,7 @@ public sealed class JoinToStringEmptyTest
     [Fact]
     public async Task AJoinToStringOfAnOrdinaryClassNestedInEnumerableExtensionsDoesNotIssueADiagnostic()
     {
-        var inputCode = await File.ReadAllTextAsync("TestCode/JoinToStringNestedClass.input");
+        var inputCode = await File.ReadAllTextAsync("TestCode/JoinToStringNestedClass.input", TestContext.Current.CancellationToken);
 
         await VerifyCS.VerifyAnalyzerAsync(inputCode);
     }
@@ -92,7 +92,7 @@ public sealed class JoinToStringEmptyTest
     [Fact]
     public async Task AStaticJoinToStringCallShowsTheDiagnosticButOffersNoCodeFix()
     {
-        var inputCode = await File.ReadAllTextAsync("TestCode/JoinToStringEmptyStaticCall.input");
+        var inputCode = await File.ReadAllTextAsync("TestCode/JoinToStringEmptyStaticCall.input", TestContext.Current.CancellationToken);
         var expectedDiagnostic = VerifyCS
             .Diagnostic(JoinToStringEmptyAnalyzer.DiagnosticId)
             .WithSpan(29, 26, 29, 82)

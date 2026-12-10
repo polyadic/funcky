@@ -2,7 +2,6 @@ using System.Reflection;
 #if INDEX_OF_RUNE
 using System.Text;
 #endif
-using Xunit.Abstractions;
 
 namespace Funcky.Test.Extensions.StringExtensions;
 
@@ -159,7 +158,7 @@ public sealed class IndexOfTest(ITestOutputHelper testOutputHelper)
     private static IEnumerable<MethodInfo> GetIndexOfMethods()
         => typeof(string).GetMethods(BindingFlags.Public | BindingFlags.Instance).Where(IsIndexOfMethod);
 
-    private void WriteToTestOutput(object value) => testOutputHelper.WriteLine(value.ToString());
+    private void WriteToTestOutput(object value) => testOutputHelper.WriteLine($"{value}");
 
     private static Option<MethodInfo> GetMatchingExtensionMethod(MethodInfo originalMethod)
     {

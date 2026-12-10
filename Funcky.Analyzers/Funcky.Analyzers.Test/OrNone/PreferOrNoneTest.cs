@@ -547,6 +547,6 @@ public sealed class PreferOrNoneTest
             ReferenceAssemblies = ReferenceAssemblies.Net.Net80,
             TestCode = inputCode + FunckyStubs,
             FixedCode = fixedCode + FunckyStubs,
-        }.RunAsync();
+        }.RunAsync(TestContext.Current.CancellationToken);
     }
 }

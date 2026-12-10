@@ -124,7 +124,7 @@ public sealed class OptionNoneInvocationCodeFixTest
                 Sources = { inputCode + Environment.NewLine + OptionCode },
                 ExpectedDiagnostics = { DiagnosticResult.CompilerError("CS1955").WithSpan(7, 17, 7, 18).WithArguments("C.P"), },
             },
-        }.RunAsync();
+        }.RunAsync(TestContext.Current.CancellationToken);
     }
 
     [SuppressMessage("MicrosoftCodeAnalysisCorrectness", "RS1001:Missing diagnostic analyzer attribute")]

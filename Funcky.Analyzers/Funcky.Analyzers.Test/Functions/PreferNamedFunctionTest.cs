@@ -486,6 +486,6 @@ public sealed class PreferNamedFunctionTest
             {
                 VerifyCS.Diagnostic().WithSeverity(DiagnosticSeverity.Info).WithSpan(8, 25, 8, 31).WithArguments("Identity"),
             },
-        }.RunAsync();
+        }.RunAsync(TestContext.Current.CancellationToken);
     }
 }
