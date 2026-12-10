@@ -9,9 +9,9 @@ The sections are ordered newest first.
 
 ## From 3.x to 4.0
 
-Funcky 4.0.0 ships together with Funcky.Async 2.0.0, Funcky.Xunit 3.0.0, Funcky.Xunit.v3 2.0.0 and Funcky.Analyzers
-3.0.0. It removes everything that 3.8.0 obsoleted, drops the target frameworks that are out of support, and builds on
-the .NET 11 SDK.
+Funcky 4.0.0 ships together with Funcky.Async 2.0.0, Funcky.Xunit 3.0.0, Funcky.Xunit.v3 2.0.0, Funcky.Analyzers
+3.0.0 and the final Funcky.DiscriminatedUnion 1.3.0. It removes everything that 3.8.0 obsoleted, drops the target
+frameworks that are out of support, and builds on the .NET 11 SDK.
 
 ### Prepare on 3.8.0, then upgrade
 
@@ -200,10 +200,10 @@ generated context compiles again.
 
 ### Funcky.DiscriminatedUnion is retired
 
-[Funcky.DiscriminatedUnion](https://github.com/polyadic/funcky-discriminated-union) receives no further changes; its
-final 1.2.x version stays on NuGet for the 3.x line. C# has native `union` types and `closed` hierarchies since .NET 11,
-which cover what the generator did. Replace `[DiscriminatedUnion]` on the abstract base with `closed` and the generated
-`Match` with a `switch` expression over the cases, which the compiler checks for exhaustiveness:
+[Funcky.DiscriminatedUnion](https://github.com/polyadic/funcky-discriminated-union) receives no further changes after
+its final version 1.3.0. C# has native `union` types and `closed` hierarchies since .NET 11, which cover what the
+generator did: a `closed` base and a `switch` over its cases, which the compiler checks for exhaustiveness. A missing
+case is the compiler warning CS8509 instead of a generated `Match` parameter you cannot omit.
 
 ```cs
 // Funcky 3.x with Funcky.DiscriminatedUnion
@@ -233,9 +233,58 @@ var area = shape switch
 ```
 
 A `closed` hierarchy is implicitly abstract and its derived types must live in the same assembly, which is what the
-generator enforced as well. A missing case in the `switch` is the compiler warning CS8509 instead of a generated
-`Match` parameter you cannot omit. Projects that stay below .NET 11 keep using the generator on the 3.x line. See
-[#900](https://github.com/polyadic/funcky/issues/900).
+generator enforced as well. See [#900](https://github.com/polyadic/funcky/issues/900).
+
+#### Migrate with the code fixes
+
+Version 1.3.0 ships two analyzers with code fixes next to the generator. They load with the .NET 11 SDK (or a Visual
+Studio with the same compiler) and report for C# 15 only. Older SDKs keep running just the generator.
+
+1. Update Funcky.DiscriminatedUnion to 1.3.0.
+2. Apply **FDU0001** to every `[DiscriminatedUnion]`, with the lightbulb (Fix all works) or from the command line:
+   `dotnet format analyzers --diagnostics FDU0001 --severity info`. It declares the base `closed` instead of
+   `abstract` and writes into the type what the generator produced: `Match` and `Switch` as a `switch` over the
+   cases, with the same signatures, the `Partition` extension if you set `GeneratePartitionExtension`, and the
+   `[JsonDerivedType]` attributes the generator added (see below). Callers, including those in other assemblies, keep
+   compiling and the behaviour does not change.
+3. Apply **FDU0002** to the calls: `dotnet format analyzers --diagnostics FDU0002 --severity info`. It turns `Match`
+   into a `switch` expression and `Switch` into a `switch` statement. Where the result would not be equivalent, the
+   diagnostic stays without a fix and you rewrite that call by hand: a `Match` lambda with more than a `return`, a
+   `Switch` lambda that returns early, an `async` lambda, an argument with side effects (a property or a method call
+   that yields the delegate), a call on a case type instead of the base, and a call inside an expression tree.
+4. Once nothing calls the written-out `Match` and `Switch` any more, delete them and remove the package reference.
+
+Run them in this order: FDU0002 only reports on a `closed` type, so the declarations come first. Between the steps
+everything compiles, so you can migrate one type, or one call site, at a time.
+
+One behaviour changes with FDU0002: on a `null` receiver, `Match` and `Switch` threw a `NullReferenceException`. The
+`switch` expression throws a `SwitchExpressionException` instead, and the `switch` statement does nothing. With
+nullable reference types enabled, the compiler warns about receivers that may be `null`.
+
+`closed` needs `System.Runtime.CompilerServices.IsClosedTypeAttribute`, which only .NET 11 provides. A project that
+targets an older framework with `LangVersion` 15 gets FDU0001 without a fix until it adds a polyfill of that attribute
+(and of `CompilerFeatureRequiredAttribute` below .NET 7). The
+[readme](https://github.com/polyadic/funcky-discriminated-union#older-target-frameworks) has the snippet. Projects that
+stay on an older compiler keep using the generator.
+
+#### Migrate by hand
+
+Without the code fixes, mind what the generator did beyond `Match`:
+
+* **`[JsonDerivedType]`:** once a union has a `[JsonPolymorphic]` or any `[JsonDerivedType]` attribute, the generator
+  adds a `[JsonDerivedType(typeof(Case), "Case")]` for every case you did not list. Without the generator this still
+  compiles, but serializing an unlisted case fails at runtime. List every case explicitly, with the case name as the
+  discriminator to keep your JSON as it is.
+* **`Switch`** becomes a `switch` statement with one `case` per case and a `break`.
+* **`Flatten`:** `Match` took the cases at any depth. Declare the abstract types in between `closed` as well,
+  otherwise a `switch` over the base is not exhaustive. When a case derives from another case, put the derived one
+  first: the `switch` takes the first arm that matches, `Match` dispatched to the most derived one.
+* **`GeneratePartitionExtension`:** there is no replacement. If you call `Partition` on a sequence of your union, write
+  it by hand: one list per case, filled in a `foreach` with a `switch`.
+* **`NonExhaustive`** made `Match` and `Switch` `internal`, so other assemblies could not rely on the set of cases.
+  A `closed` type is exhaustive in every assembly: a case you add later is a CS8509 warning in their `switch`
+  expressions. Where that must not matter, those `switch` expressions need a discard arm.
+* **`MatchResultTypeName`** only renamed the type parameter of `Match`. A `switch` has none, so it has no equivalent.
 
 ## From 2.x to 3.0
 
