@@ -58,7 +58,7 @@ static ImportError Error(ValueWithIndex<string> line, string message)
     => new(line.Index + 2, message);
 
 static string Report(IReadOnlyList<Transaction> transactions)
-    => Sequence
+    => Enumerable
         .Return(
             $"{transactions.Count} transactions imported",
             MonthlyTotals(transactions),

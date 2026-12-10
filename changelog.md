@@ -73,23 +73,32 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   converter factory, which instantiates generics at runtime and would put a native AOT warning on every use of the
   types: register the factories there, or the closed generic converters where native AOT is used.
 * Breaking: `Option<T>`, `Either<L, R>` and `Result<T>` are unions for C# 15 (`[Union]` with a nested
-  `IUnionMembers` provider interface; the attribute is polyfilled below .NET 11). A `switch` names their cases and is
-  checked for exhaustiveness: `option switch { int n => …, None => … }`, `either switch { string l => …, int r => … }`,
-  `result switch { int v => …, Exception e => … }`. Matching goes through non-boxing members and does not allocate,
-  even in generic code. The structs keep their layout and size, and the members the compiler uses are implemented
-  explicitly. New: the case type `None`, and union conversions from a left value to `Either` and from an `Exception` to
-  `Result` (setting its stack trace like `Result<T>.Error`). Breaking in rare code: `Equals(null)` on a `Result` or on
-  an `Either` with a reference-type side binds to the typed overload through these conversions and throws; a type
-  pattern for the union's own type (`option is Option<int>`) is CS8121; for `Either<T, T>` and `Result<Exception>` a
-  type pattern always tests the first case.
+  `IUnionMembers` provider interface; the attribute is polyfilled below .NET 11). Their cases are the new wrapper types
+  `Some<T>` and `None`, `Left<L>` and `Right<R>`, `Ok<T>` and `Error`, so a `switch` names them and is checked for
+  exhaustiveness: `option switch { Some<int>(var n) => …, None => … }`,
+  `either switch { Left<string>(var l) => …, Right<int>(var r) => … }`,
+  `result switch { Ok<int>(var v) => …, Error(TimeoutException t) => …, Error(var e) => … }`. Each case is its own type,
+  so an `Either<int, int>` or a `Result<Exception>` tells its cases apart too. C# 15 cannot infer the type arguments
+  of a case in a pattern yet; `Match` stays the short form until it can. Matching goes through non-boxing members and
+  does not allocate, even in generic code. The structs keep their layout and size, and the members the compiler uses
+  are implemented explicitly. The cases are readonly structs with `Deconstruct`, equality and the `ToString` of their
+  monad, and convert to it (on compilers without union support too). Converting an `Error` sets the stack trace of its
+  exception like `Result<T>.Error`. Breaking in rare code: a type pattern for the union's own type
+  (`option is Option<int>`) is CS8121, and `is object`, `is { }` and `is not null` match `None`. See #1078.
+* New: the constructors `Either.Left(value)`, `Either.Right(value)` and `Result.Error(exception)` create a case that
+  converts to the monad with any type for the other type argument: `return found ? Either.Right(order) :
+  Either.Left(error);`, `return Result.Error(new FileNotFoundException(path));`. The cases are invariant, so a value of
+  a derived type needs the base type as type argument (`Either.Left<OrderError>(new OutOfStock(…))`). The built-in
+  analyzer λ0005 reports a `null` literal passed to them or to the constructor of a case.
 * Performance: `Select` and `SelectMany` of `Option<T>`, `Either<L, R>` and `Result<T>` no longer allocate. They
   went through `Match` with a lambda that captured the selector, which cost a closure and a delegate (80 bytes for an
   `Option.Select`) on every call, so a query expression over options allocated on every step. They branch on the state
   directly now; behavior, including the `NotSupportedException` for a `default` `Either` or `Result`, is unchanged.
 * `Option.None` is the empty case without a type argument and converts to an empty option of any item type:
-  `Option<int> x = Option.None;`, `return found ? item : Option.None;`. An implicit conversion from `None` to
-  `Option<T>` makes it work on compilers without union support too. Together with the union conversions this
-  replaces the constructor ideas of #809; collection expressions for options (#760) are not added.
+  `Option<int> x = Option.None;`, `return found ? Option.Some(item) : Option.None;`. An implicit conversion from
+  `None` to `Option<T>` makes it work on compilers without union support too. Together with `Either.Left`,
+  `Either.Right` and `Result.Error` this replaces the constructor ideas of #809; collection expressions for options
+  (#760) are not added.
 * `Option<T>`, `Result<T>` and `Either<L, R>` get a fluent `DownCast<TResult>()` (on `Either` with a `failedCast`
   argument for the left value), so a downcast no longer interrupts a method chain:
   `source.LeftOrNone().DownCast<Exists>().Select(…)`. The cast uses the `is` test, so unlike the static

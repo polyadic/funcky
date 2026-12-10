@@ -124,11 +124,7 @@ Funcky.Monads.DeserializedException
 Funcky.Monads.DeserializedException.DeserializedException(string! typeName, string! message) -> void
 Funcky.Monads.DeserializedException.TypeName.get -> string!
 Funcky.Monads.Either<TLeft, TRight>.IUnionMembers
-Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Create(TLeft left) -> Funcky.Monads.Either<TLeft, TRight>
-Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Create(TRight right) -> Funcky.Monads.Either<TLeft, TRight>
 Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.HasValue.get -> bool
-Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.TryGetValue(out TLeft? left) -> bool
-Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.TryGetValue(out TRight? right) -> bool
 Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Value.get -> object?
 Funcky.Monads.EitherJsonConverter
 Funcky.Monads.EitherJsonConverter.EitherJsonConverter() -> void
@@ -139,19 +135,13 @@ Funcky.Monads.None.Equals(Funcky.Monads.None other) -> bool
 Funcky.Monads.None.None() -> void
 Funcky.Monads.Option<TItem>.IUnionMembers
 Funcky.Monads.Option<TItem>.IUnionMembers.Create(Funcky.Monads.None none) -> Funcky.Monads.Option<TItem>
-Funcky.Monads.Option<TItem>.IUnionMembers.Create(TItem item) -> Funcky.Monads.Option<TItem>
 Funcky.Monads.Option<TItem>.IUnionMembers.HasValue.get -> bool
 Funcky.Monads.Option<TItem>.IUnionMembers.TryGetValue(out Funcky.Monads.None none) -> bool
-Funcky.Monads.Option<TItem>.IUnionMembers.TryGetValue(out TItem? item) -> bool
 Funcky.Monads.Option<TItem>.IUnionMembers.Value.get -> object?
 Funcky.Monads.OptionJsonConverter<TItem>
 Funcky.Monads.OptionJsonConverter<TItem>.OptionJsonConverter() -> void
 Funcky.Monads.Result<TValidResult>.IUnionMembers
-Funcky.Monads.Result<TValidResult>.IUnionMembers.Create(System.Exception! error) -> Funcky.Monads.Result<TValidResult>
-Funcky.Monads.Result<TValidResult>.IUnionMembers.Create(TValidResult result) -> Funcky.Monads.Result<TValidResult>
 Funcky.Monads.Result<TValidResult>.IUnionMembers.HasValue.get -> bool
-Funcky.Monads.Result<TValidResult>.IUnionMembers.TryGetValue(out System.Exception? error) -> bool
-Funcky.Monads.Result<TValidResult>.IUnionMembers.TryGetValue(out TValidResult? result) -> bool
 Funcky.Monads.Result<TValidResult>.IUnionMembers.Value.get -> object?
 Funcky.Monads.Result<TValidResult>.Match<TMatchResult>(System.Func<System.Exception!, TMatchResult>! error, System.Func<TValidResult, TMatchResult>! ok) -> TMatchResult
 Funcky.Monads.Result<TValidResult>.Switch(System.Action<System.Exception!>! error, System.Action<TValidResult>! ok) -> void
@@ -192,6 +182,80 @@ static Funcky.Monads.None.operator !=(Funcky.Monads.None left, Funcky.Monads.Non
 static Funcky.Monads.None.operator ==(Funcky.Monads.None left, Funcky.Monads.None right) -> bool
 static Funcky.Monads.Option.None.get -> Funcky.Monads.None
 static Funcky.Monads.Option<TItem>.implicit operator Funcky.Monads.Option<TItem>(Funcky.Monads.None none) -> Funcky.Monads.Option<TItem>
+Funcky.Monads.Either
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Create(Funcky.Monads.Left<TLeft> left) -> Funcky.Monads.Either<TLeft, TRight>
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.Create(Funcky.Monads.Right<TRight> right) -> Funcky.Monads.Either<TLeft, TRight>
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.TryGetValue(out Funcky.Monads.Left<TLeft> left) -> bool
+Funcky.Monads.Either<TLeft, TRight>.IUnionMembers.TryGetValue(out Funcky.Monads.Right<TRight> right) -> bool
+Funcky.Monads.Error
+Funcky.Monads.Error.Deconstruct(out System.Exception! exception) -> void
+Funcky.Monads.Error.Equals(Funcky.Monads.Error other) -> bool
+Funcky.Monads.Error.Error() -> void
+Funcky.Monads.Error.Error(System.Exception! exception) -> void
+Funcky.Monads.Error.Exception.get -> System.Exception!
+Funcky.Monads.Left<TLeft>
+Funcky.Monads.Left<TLeft>.Deconstruct(out TLeft value) -> void
+Funcky.Monads.Left<TLeft>.Equals(Funcky.Monads.Left<TLeft> other) -> bool
+Funcky.Monads.Left<TLeft>.Left() -> void
+Funcky.Monads.Left<TLeft>.Left(TLeft value) -> void
+Funcky.Monads.Left<TLeft>.Value.get -> TLeft
+Funcky.Monads.Ok<TValidResult>
+Funcky.Monads.Ok<TValidResult>.Deconstruct(out TValidResult value) -> void
+Funcky.Monads.Ok<TValidResult>.Equals(Funcky.Monads.Ok<TValidResult> other) -> bool
+Funcky.Monads.Ok<TValidResult>.Ok() -> void
+Funcky.Monads.Ok<TValidResult>.Ok(TValidResult value) -> void
+Funcky.Monads.Ok<TValidResult>.Value.get -> TValidResult
+Funcky.Monads.Option<TItem>.IUnionMembers.Create(Funcky.Monads.Some<TItem> some) -> Funcky.Monads.Option<TItem>
+Funcky.Monads.Option<TItem>.IUnionMembers.TryGetValue(out Funcky.Monads.Some<TItem> some) -> bool
+Funcky.Monads.Result<TValidResult>.IUnionMembers.Create(Funcky.Monads.Error error) -> Funcky.Monads.Result<TValidResult>
+Funcky.Monads.Result<TValidResult>.IUnionMembers.Create(Funcky.Monads.Ok<TValidResult> ok) -> Funcky.Monads.Result<TValidResult>
+Funcky.Monads.Result<TValidResult>.IUnionMembers.TryGetValue(out Funcky.Monads.Error error) -> bool
+Funcky.Monads.Result<TValidResult>.IUnionMembers.TryGetValue(out Funcky.Monads.Ok<TValidResult> ok) -> bool
+Funcky.Monads.Right<TRight>
+Funcky.Monads.Right<TRight>.Deconstruct(out TRight value) -> void
+Funcky.Monads.Right<TRight>.Equals(Funcky.Monads.Right<TRight> other) -> bool
+Funcky.Monads.Right<TRight>.Right() -> void
+Funcky.Monads.Right<TRight>.Right(TRight value) -> void
+Funcky.Monads.Right<TRight>.Value.get -> TRight
+Funcky.Monads.Some<TItem>
+Funcky.Monads.Some<TItem>.Deconstruct(out TItem value) -> void
+Funcky.Monads.Some<TItem>.Equals(Funcky.Monads.Some<TItem> other) -> bool
+Funcky.Monads.Some<TItem>.Some() -> void
+Funcky.Monads.Some<TItem>.Some(TItem value) -> void
+Funcky.Monads.Some<TItem>.Value.get -> TItem
+override Funcky.Monads.Error.Equals(object? obj) -> bool
+override Funcky.Monads.Error.GetHashCode() -> int
+override Funcky.Monads.Error.ToString() -> string!
+override Funcky.Monads.Left<TLeft>.Equals(object? obj) -> bool
+override Funcky.Monads.Left<TLeft>.GetHashCode() -> int
+override Funcky.Monads.Left<TLeft>.ToString() -> string!
+override Funcky.Monads.Ok<TValidResult>.Equals(object? obj) -> bool
+override Funcky.Monads.Ok<TValidResult>.GetHashCode() -> int
+override Funcky.Monads.Ok<TValidResult>.ToString() -> string!
+override Funcky.Monads.Right<TRight>.Equals(object? obj) -> bool
+override Funcky.Monads.Right<TRight>.GetHashCode() -> int
+override Funcky.Monads.Right<TRight>.ToString() -> string!
+override Funcky.Monads.Some<TItem>.Equals(object? obj) -> bool
+override Funcky.Monads.Some<TItem>.GetHashCode() -> int
+override Funcky.Monads.Some<TItem>.ToString() -> string!
+static Funcky.Monads.Either.Left<TLeft>(TLeft left) -> Funcky.Monads.Left<TLeft>
+static Funcky.Monads.Either.Right<TRight>(TRight right) -> Funcky.Monads.Right<TRight>
+static Funcky.Monads.Either<TLeft, TRight>.implicit operator Funcky.Monads.Either<TLeft, TRight>(Funcky.Monads.Left<TLeft> left) -> Funcky.Monads.Either<TLeft, TRight>
+static Funcky.Monads.Either<TLeft, TRight>.implicit operator Funcky.Monads.Either<TLeft, TRight>(Funcky.Monads.Right<TRight> right) -> Funcky.Monads.Either<TLeft, TRight>
+static Funcky.Monads.Error.operator !=(Funcky.Monads.Error left, Funcky.Monads.Error right) -> bool
+static Funcky.Monads.Error.operator ==(Funcky.Monads.Error left, Funcky.Monads.Error right) -> bool
+static Funcky.Monads.Left<TLeft>.operator !=(Funcky.Monads.Left<TLeft> left, Funcky.Monads.Left<TLeft> right) -> bool
+static Funcky.Monads.Left<TLeft>.operator ==(Funcky.Monads.Left<TLeft> left, Funcky.Monads.Left<TLeft> right) -> bool
+static Funcky.Monads.Ok<TValidResult>.operator !=(Funcky.Monads.Ok<TValidResult> left, Funcky.Monads.Ok<TValidResult> right) -> bool
+static Funcky.Monads.Ok<TValidResult>.operator ==(Funcky.Monads.Ok<TValidResult> left, Funcky.Monads.Ok<TValidResult> right) -> bool
+static Funcky.Monads.Option<TItem>.implicit operator Funcky.Monads.Option<TItem>(Funcky.Monads.Some<TItem> some) -> Funcky.Monads.Option<TItem>
+static Funcky.Monads.Result.Error(System.Exception! exception) -> Funcky.Monads.Error
+static Funcky.Monads.Result<TValidResult>.implicit operator Funcky.Monads.Result<TValidResult>(Funcky.Monads.Error error) -> Funcky.Monads.Result<TValidResult>
+static Funcky.Monads.Result<TValidResult>.implicit operator Funcky.Monads.Result<TValidResult>(Funcky.Monads.Ok<TValidResult> ok) -> Funcky.Monads.Result<TValidResult>
+static Funcky.Monads.Right<TRight>.operator !=(Funcky.Monads.Right<TRight> left, Funcky.Monads.Right<TRight> right) -> bool
+static Funcky.Monads.Right<TRight>.operator ==(Funcky.Monads.Right<TRight> left, Funcky.Monads.Right<TRight> right) -> bool
+static Funcky.Monads.Some<TItem>.operator !=(Funcky.Monads.Some<TItem> left, Funcky.Monads.Some<TItem> right) -> bool
+static Funcky.Monads.Some<TItem>.operator ==(Funcky.Monads.Some<TItem> left, Funcky.Monads.Some<TItem> right) -> bool
 Funcky.Monads.Either<TLeft, TRight>.DownCast<TResult>(System.Func<TLeft>! failedCast) -> Funcky.Monads.Either<TLeft, TResult>
 Funcky.Monads.Option<TItem>.DownCast<TResult>() -> Funcky.Monads.Option<TResult>
 Funcky.Monads.Result<TValidResult>.DownCast<TResult>() -> Funcky.Monads.Result<TResult>

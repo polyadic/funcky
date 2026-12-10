@@ -11,15 +11,12 @@ These limitations on the void type introduce annoying behaviour, especially with
 
 ## Example 1 - the "void is not a real type" dilemma:
 
-This examples uses a simple algebraic datatype with a generic match method:
+This example uses a simple algebraic datatype with a generic match method. The `closed` modifier (C# 15) tells the
+compiler that `Variant1` and `Variant2` are its only cases:
 
 ```csharp
-public abstract class SimpleAlgebraicDatatype
+public closed class SimpleAlgebraicDatatype
 {
-	private SimpleAlgebraicDatatype()
-	{
-	}
-
 	public abstract TResult Match<TResult>(
 		Func<Variant1, TResult> variant1,
 		Func<Variant2, TResult> variant2);
@@ -133,16 +130,13 @@ variant switch
 {
 	SimpleAlgebraicDatatype.Variant1 variant1 => Console.Write(variant1.SomeValue),
 	SimpleAlgebraicDatatype.Variant2 variant2 => Console.Write(Convert.ToString(variant2.SomeValue)),
-	_ => throw new Exception("Unreachable"),
 };
 
-// Error [CS0029]: Cannot implicitly convert type 'throw-expression' to 'void'
-// Error [CS9209]: A value of type 'void' may not be assigned.
+// Error [CS8209]: A value of type 'void' may not be assigned.
 _ = variant switch
 {
 	SimpleAlgebraicDatatype.Variant1 variant1 => Console.Write(variant1.SomeValue),
 	SimpleAlgebraicDatatype.Variant2 variant2 => Console.Write(Convert.ToString(variant2.SomeValue)),
-	_ => throw new Exception("Unreachable"),
 };
 ```
 
@@ -150,7 +144,7 @@ One way to resolve this dilemma is to return a method that returns null from eve
 
 ```csharp
 // very verbose and not very readable
-Func<SimpleAlgebraicDatatype, object> action = variant switch
+Func<SimpleAlgebraicDatatype, object?> action = variant switch
 {
 	SimpleAlgebraicDatatype.Variant1 variant1 => _ =>
 	{
@@ -162,7 +156,6 @@ Func<SimpleAlgebraicDatatype, object> action = variant switch
 		Console.Write(Convert.ToString(variant2.SomeValue));
 		return null;
 	},
-	_ => _ => throw new Exception("Unreachable"),
 };
 action(variant);
 ```
@@ -175,5 +168,8 @@ _ = variant switch
 	SimpleAlgebraicDatatype.Variant2 variant2 => ActionToUnit(() => Console.Write(Convert.ToString(variant2.SomeValue))),
 };
 ```
+
+Because `SimpleAlgebraicDatatype` is `closed`, none of these `switch` expressions needs a discard arm: the compiler
+knows both variants, and leaving one out is warning CS8509.
 
 If you cannot use the discard syntax (`_ =`), simply use `var _` or similar, and ignore the variable after.

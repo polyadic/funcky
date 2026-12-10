@@ -72,7 +72,8 @@ result.Switch(
     some: Console.WriteLine);
 ```
 
-The way out at the edges of your program is to say what happens in both cases, with `Match`, `Switch` or `GetOrElse`.
+The way out at the edges of your program is to say what happens in both cases, with `Match`, `Switch`, `GetOrElse`
+or a `switch` over the cases `Some<T>` and `None`.
 The [Option chapter](https://polyadic.github.io/funcky/book/option.html) is organized as a ladder of answers to
 "how do I get the value out?".
 

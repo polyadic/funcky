@@ -178,6 +178,19 @@ PlaceOrder(request).Match(
     ok: order => Results.Created($"/orders/{order.Id}", order));
 ```
 
+Since C# 15 a `Result<T>` is a union of the cases `Ok<T>` and `Error`, so a `switch` expression merges the tracks
+just as well, and its arms can tell failures apart by the type of the exception. The compiler checks that both tracks end
+somewhere:
+
+```cs
+IResult response = PlaceOrder(request) switch
+{
+    Ok<Order>(var order) => Results.Created($"/orders/{order.Id}", order),
+    Error(OutOfStockException outOfStock) => Results.Conflict(outOfStock.Message),
+    Error(var exception) => Results.BadRequest(exception.Message),
+};
+```
+
 The one discipline the style asks for is to stay on the tracks until the end. Unwrapping a `Result<T>` in the
 middle of the pipeline, handling it, and wrapping it again is what [λ1005](../analyzer-rules/λ1005.md) through
 [λ1008](../analyzer-rules/λ1008.md) warn about. The analyzers point at the operation that does the same thing
