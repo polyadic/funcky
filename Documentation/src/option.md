@@ -287,6 +287,19 @@ IEnumerable<int> items = option.ToEnumerable(); // Some(x) -> [x], None -> []
 `ToNullable` is the right tool at an API boundary. Inside your own code prefer to keep the option;
 [λ1008](./analyzer-rules/λ1008.md) will flag a `Match` that re-implements it.
 
+When the other side wants a reason for the missing value, convert to a [`Result`](./result.md) or an
+[`Either`](./either.md) instead (`ToResult` since Funcky 4.1.0):
+
+```cs
+Result<Customer> customer = customers.GetValueOrNone(customerId)
+    .ToResult(() => new CustomerNotFoundException(customerId));
+Either<CustomerNotFound, Customer> customer = customers.GetValueOrNone(customerId)
+    .ToEither(new CustomerNotFound(customerId));
+```
+
+The [table in the result chapter](./result.md#converting-between-option-result-and-either) lists every conversion
+between the three types.
+
 #### Serializing to JSON
 
 JSON is a boundary too, and the option already speaks its language: System.Text.Json writes `Some(x)` as `x` and

@@ -1,1 +1,9 @@
 #nullable enable
+Funcky.Monads.EitherExtensions.extension<TException, TRight>(Funcky.Monads.Either<TException!, TRight>)
+Funcky.Monads.EitherExtensions.extension<TException, TRight>(Funcky.Monads.Either<TException!, TRight>).ToResult() -> Funcky.Monads.Result<TRight>
+Funcky.Monads.Option<TItem>.ToResult(System.Exception! error) -> Funcky.Monads.Result<TItem>
+Funcky.Monads.Option<TItem>.ToResult(System.Func<System.Exception!>! error) -> Funcky.Monads.Result<TItem>
+Funcky.Monads.Result<TValidResult>.ErrorOrNone() -> Funcky.Monads.Option<System.Exception!>
+Funcky.Monads.Result<TValidResult>.OkOrNone() -> Funcky.Monads.Option<TValidResult>
+Funcky.Monads.Result<TValidResult>.ToEither() -> Funcky.Monads.Either<System.Exception!, TValidResult>
+static Funcky.Monads.EitherExtensions.ToResult<TException, TRight>(this Funcky.Monads.Either<TException!, TRight> either) -> Funcky.Monads.Result<TRight>

@@ -7,8 +7,9 @@ or `Error` with an `Exception`. Where [`Option<T>`](./option.md) only tells you 
 The type is deliberately tied to `Exception`. Funcky does not introduce its own error hierarchy; the error case
 carries whatever your code or the BCL already throws. This makes `Result<T>` the natural return type for a
 function that would otherwise throw, and it means an error can be turned back into a thrown exception at the
-boundary without losing information. When the error type should be something else, use
-[`Either<L, R>`](./either.md).
+boundary without losing information. When the error type should be something else, for example an expected
+domain error that the caller handles case by case, use [`Either<TError, T>`](./either.md#either-as-a-result-with-a-typed-error):
+it is Funcky's result with a typed error, and the Either chapter explains when to pick which.
 
 ## Think of it as `Option<T>` with a reason
 
@@ -182,6 +183,36 @@ Result<Order> order = PlaceOrder(customerId, productId, quantity)
     .Inspect(order => logger.LogInformation("placed order {Id}", order.Id))
     .InspectError(exception => logger.LogError(exception, "order failed"));
 ```
+
+## Converting between `Option`, `Result` and `Either`
+
+When code that returns an option, a result or an either meets code that expects one of the others, convert instead of
+writing the `Match` by hand. The conversions marked 4.1.0 are new in Funcky 4.1.0:
+
+| From | To | Conversion | Since |
+|---|---|---|---|
+| `Option<T>` | `Result<T>` | `option.ToResult(exception)` or `option.ToResult(() => exception)` | 4.1.0 |
+| `Option<R>` | `Either<L, R>` | `option.ToEither(left)` or `option.ToEither(() => left)` | |
+| `Result<T>` | `Option<T>` | `result.OkOrNone()`, which discards the exception | 4.1.0 |
+| `Result<T>` | `Option<Exception>` | `result.ErrorOrNone()` | 4.1.0 |
+| `Result<T>` | `Either<Exception, T>` | `result.ToEither()` | 4.1.0 |
+| `Either<L, R>` | `Option<L>` / `Option<R>` | `either.LeftOrNone()` / `either.RightOrNone()` | |
+| `Either<TException, R>` | `Result<R>` | `either.ToResult()`, for a left side that is an exception | 4.1.0 |
+
+```cs
+Result<Customer> customer = customers.GetValueOrNone(customerId)
+    .ToResult(() => new CustomerNotFoundException(customerId));
+
+Option<Config> config = ReadConfig(path)
+    .InspectError(exception => logger.LogWarning(exception, "using the default config"))
+    .OkOrNone();
+```
+
+Like `Result<T>.Error`, `ToResult` sets the stack trace of an exception that was never thrown, so it points at
+the conversion. The factory overload only creates the exception when the option is empty.
+
+An either with another left type converts to a result after `SelectLeft` turned the left side into an exception:
+`either.SelectLeft(error => new OrderException(error)).ToResult()`.
 
 ## Working with many results
 

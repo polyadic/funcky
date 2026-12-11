@@ -80,4 +80,34 @@ public readonly partial struct Option<TItem>
         => Match(
             none: [],
             some: Enumerable.Return);
+
+    /// <summary>Converts the option to a result: <c>Some(item)</c> becomes <c>Ok(item)</c>, <c>None</c> becomes an error with <paramref name="error"/>.</summary>
+    /// <remarks>Sets the stack trace of <paramref name="error"/> like <see cref="Result{TValidResult}.Error(Exception)"/> when the option is empty and the exception has none yet.</remarks>
+    #if SET_CURRENT_STACK_TRACE_SUPPORTED
+    #if STACK_TRACE_HIDDEN_SUPPORTED
+    [System.Diagnostics.StackTraceHidden]
+    #else
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    #endif
+    #endif
+    [Pure]
+    public Result<TItem> ToResult(Exception error)
+        => _hasItem
+            ? Result.Ok(_item)
+            : Result<TItem>.Error(error);
+
+    /// <summary>Converts the option to a result: <c>Some(item)</c> becomes <c>Ok(item)</c>, <c>None</c> becomes an error with the exception that <paramref name="error"/> creates.</summary>
+    /// <remarks><paramref name="error"/> is only called when the option is empty. Sets the stack trace of the exception like <see cref="Result{TValidResult}.Error(Exception)"/> when it has none yet.</remarks>
+    #if SET_CURRENT_STACK_TRACE_SUPPORTED
+    #if STACK_TRACE_HIDDEN_SUPPORTED
+    [System.Diagnostics.StackTraceHidden]
+    #else
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    #endif
+    #endif
+    [Pure]
+    public Result<TItem> ToResult(Func<Exception> error)
+        => _hasItem
+            ? Result.Ok(_item)
+            : Result<TItem>.Error(error());
 }
