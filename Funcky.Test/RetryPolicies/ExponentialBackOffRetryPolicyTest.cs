@@ -55,6 +55,14 @@ public sealed class ExponentialBackOffRetryPolicyTest
     }
 
     [Fact]
+    public void AZeroFirstDelayStaysZeroEvenWhenTheFactorOverflows()
+    {
+        var retryPolicy = new ExponentialBackOffRetryPolicy(maxRetries: 3, TimeSpan.Zero, factor: 1e308);
+
+        Assert.Equal(TimeSpan.Zero, retryPolicy.Delay(3));
+    }
+
+    [Fact]
     public void ZeroRetriesAreAllowed()
     {
         var retryPolicy = new ExponentialBackOffRetryPolicy(maxRetries: 0, TimeSpan.FromMilliseconds(100));
