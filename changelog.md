@@ -2,6 +2,15 @@
 All notable changes to this project will be documented in this file.
 Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased: Funcky 4.1.0
+
+* New: `ExponentialBackOffRetryPolicy` takes the factor by which the delay grows, e.g. `factor: 2` for doubling; the
+  existing constructor keeps 1.5. `retryPolicy.WithMaxDelay(maxDelay)` caps the delays of any retry policy, and
+  `retryPolicy.WithJitter(random)` spreads them randomly over ±20 % (or a given ratio), so that clients that failed
+  together do not retry in lockstep.
+* Fix: a retry delay that would overflow `TimeSpan` (a long exponential or linear back-off) is now
+  `TimeSpan.MaxValue` instead of an `OverflowException`.
+
 ## Funcky.Xunit.v3 2.0.1
 
 * Fix (Funcky.Xunit.v3 2.0.1): the serializers for `Option`, `Either` and `Unit` are registered again in test projects

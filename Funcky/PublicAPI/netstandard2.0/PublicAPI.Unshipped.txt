@@ -1,1 +1,10 @@
 #nullable enable
+Funcky.RetryPolicies.ExponentialBackOffRetryPolicy.ExponentialBackOffRetryPolicy(int maxRetries, System.TimeSpan firstDelay, double factor) -> void
+Funcky.RetryPolicies.RetryPolicyExtensions
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!)
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithJitter(System.Random! random) -> Funcky.RetryPolicies.IRetryPolicy!
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithJitter(System.Random! random, double ratio) -> Funcky.RetryPolicies.IRetryPolicy!
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithMaxDelay(System.TimeSpan maxDelay) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random, double ratio) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.RetryPolicies.RetryPolicyExtensions.WithMaxDelay(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.TimeSpan maxDelay) -> Funcky.RetryPolicies.IRetryPolicy!
