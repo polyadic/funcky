@@ -204,21 +204,13 @@ Licensed under either of
 at your option.
 
 ## Contribution
-Contributions are more than welcome. Just open a PR :)
+Contributions are more than welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test Funcky and
+what a pull request needs: tests, public API entries, documentation and a changelog entry.
 If you want something easy to work on, there are a few issues marked with [good first issue].
 
 Unless you explicitly state otherwise, any contribution intentionally submitted
 for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
 dual licensed as above, without any additional terms or conditions.
-
-### Documentation
-
-To build the documentation you need [mdBook] installed.
-When working on the documentation it's useful to have `mdbook` watching and automatically rebuilding on changes:
-
-```bash
-mdbook serve Documentation
-```
 
 ## Dependency Policy
 
@@ -229,7 +221,6 @@ Interoperability with other libraries is provided in separate packages (e.g. `Fu
 
 
 [good first issue]: https://github.com/polyadic/funcky/labels/good%20first%20issue
-[mdBook]: https://github.com/rust-lang/mdBook
 [`Microsoft.Bcl.AsyncInterfaces`]: https://www.nuget.org/packages/Microsoft.Bcl.AsyncInterfaces
 [`System.Collections.Immutable`]: https://www.nuget.org/packages/System.Collections.Immutable
 [record types]: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record
