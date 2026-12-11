@@ -31,4 +31,18 @@ public static partial class EitherExtensions
                 left: static _ => Option<TRight>.None,
                 right: Option.Some);
     }
+
+    extension<TException, TRight>(Either<TException, TRight> either)
+        where TException : Exception
+        where TRight : notnull
+    {
+        /// <summary>Converts an either with an exception on the left side to a result: <c>Right(value)</c> becomes <c>Ok(value)</c>, <c>Left(exception)</c> becomes an error.</summary>
+        /// <remarks>Sets the stack trace of the exception like <see cref="Result{TValidResult}.Error(Exception)"/> when it has none yet. For another left type, convert it to an exception with
+        /// <see cref="Either{TLeft, TRight}.SelectLeft{TResult}"/> first.</remarks>
+        [Pure]
+        public Result<TRight> ToResult()
+            => either.Match(
+                left: Result<TRight>.Error,
+                right: Result.Ok);
+    }
 }

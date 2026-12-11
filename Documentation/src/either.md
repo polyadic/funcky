@@ -152,6 +152,21 @@ overload for a left value that is expensive to construct. Note that the left typ
 so passing a `CustomerNotFound` yields an `Either<CustomerNotFound, …>`; specify the type arguments explicitly or
 use `SelectLeft` when you need the base type.
 
+### `ToResult`
+
+An either whose left side is an exception converts to a [`Result`](./result.md) with `ToResult`, and
+`Result<T>.ToEither()` goes back to an `Either<Exception, T>`. For another left type, turn it into an exception with
+`SelectLeft` first:
+
+```cs
+Result<Order> order = PlaceOrder(customerId, productId, quantity)
+    .SelectLeft(error => new OrderException(error))
+    .ToResult();
+```
+
+The [table in the result chapter](./result.md#converting-between-option-result-and-either) lists every conversion
+between `Option`, `Result` and `Either`.
+
 ### `DownCast`
 
 `DownCast` keeps the right value if it has the requested type. Otherwise there is no reason to report, so you

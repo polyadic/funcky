@@ -52,6 +52,28 @@ public readonly partial struct Result<TValidResult>
         return this;
     }
 
+    /// <summary>Returns the value or <see cref="Option{TItem}.None"/> if the result is an error.</summary>
+    /// <remarks>Careful! This discards the exception.</remarks>
+    [Pure]
+    public Option<TValidResult> OkOrNone()
+        => Match(
+            error: static _ => Option<TValidResult>.None,
+            ok: Option.Some);
+
+    /// <summary>Returns the exception or <see cref="Option{TItem}.None"/> if the result is ok.</summary>
+    [Pure]
+    public Option<Exception> ErrorOrNone()
+        => Match(
+            error: Option.Some,
+            ok: static _ => Option<Exception>.None);
+
+    /// <summary>Converts the result to an either with the exception on the left side: <c>Ok(value)</c> becomes <c>Right(value)</c>, an error becomes <c>Left(exception)</c>.</summary>
+    [Pure]
+    public Either<Exception, TValidResult> ToEither()
+        => Match(
+            error: Either<Exception, TValidResult>.Left,
+            ok: Either<Exception, TValidResult>.Right);
+
     public TValidResult GetOrThrow()
         => GetOrElse(ThrowWithOriginalStackTrace);
 

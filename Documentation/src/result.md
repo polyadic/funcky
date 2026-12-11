@@ -183,6 +183,36 @@ Result<Order> order = PlaceOrder(customerId, productId, quantity)
     .InspectError(exception => logger.LogError(exception, "order failed"));
 ```
 
+## Converting between `Option`, `Result` and `Either`
+
+When code that returns an option, a result or an either meets code that expects one of the others, convert instead of
+writing the `Match` by hand:
+
+| From | To | Conversion |
+|---|---|---|
+| `Option<T>` | `Result<T>` | `option.ToResult(exception)` or `option.ToResult(() => exception)` |
+| `Option<R>` | `Either<L, R>` | `option.ToEither(left)` or `option.ToEither(() => left)` |
+| `Result<T>` | `Option<T>` | `result.OkOrNone()`, which discards the exception |
+| `Result<T>` | `Option<Exception>` | `result.ErrorOrNone()` |
+| `Result<T>` | `Either<Exception, T>` | `result.ToEither()` |
+| `Either<L, R>` | `Option<L>` / `Option<R>` | `either.LeftOrNone()` / `either.RightOrNone()` |
+| `Either<TException, R>` | `Result<R>` | `either.ToResult()`, for a left side that is an exception |
+
+```cs
+Result<Customer> customer = customers.GetValueOrNone(customerId)
+    .ToResult(() => new CustomerNotFoundException(customerId));
+
+Option<Config> config = ReadConfig(path)
+    .InspectError(exception => logger.LogWarning(exception, "using the default config"))
+    .OkOrNone();
+```
+
+Like `Result<T>.Error`, `ToResult` sets the stack trace of an exception that was never thrown, so it points at
+the conversion. The factory overload only creates the exception when the option is empty.
+
+An either with another left type converts to a result after `SelectLeft` turned the left side into an exception:
+`either.SelectLeft(error => new OrderException(error)).ToResult()`.
+
 ## Working with many results
 
 ### `Sequence` and `Traverse`
