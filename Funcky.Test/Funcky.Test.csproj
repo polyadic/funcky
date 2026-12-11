@@ -2,22 +2,24 @@
     <PropertyGroup>
         <TargetFrameworks>net11.0;net10.0;net9.0;net8.0</TargetFrameworks>
         <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">$(TargetFrameworks);net4.8</TargetFrameworks>
+        <OutputType>Exe</OutputType>
         <LangVersion>preview</LangVersion>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
+        <!-- xUnit1051 asks to pass TestContext.Current.CancellationToken to every method that takes a token. These tests
+             call Funcky's own async operators, often deliberately without a token, to test exactly that overload. -->
+        <NoWarn>$(NoWarn);xUnit1051</NoWarn>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="FsCheck.Xunit" />
+        <PackageReference Include="FsCheck.Xunit.v3" />
         <PackageReference Include="PolySharp" PrivateAssets="all" />
-        <PackageReference Include="Microsoft.NET.Test.Sdk" />
-        <PackageReference Include="xunit" />
-        <PackageReference Include="xunit.runner.visualstudio" />
+        <PackageReference Include="xunit.v3" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Funcky.FsCheck\Funcky.FsCheck.fsproj" />
         <ProjectReference Include="..\Funcky.Test.Internal\Funcky.Test.Internal.csproj" />
         <ProjectReference Include="..\Funcky\Funcky.csproj" />
-        <ProjectReference Include="..\Funcky.Xunit\Funcky.Xunit.csproj" />
+        <ProjectReference Include="..\Funcky.Xunit.v3\Funcky.Xunit.v3.csproj" />
     </ItemGroup>
     <ItemGroup>
         <Reference Include="System.Net.Http" Condition="'$(TargetFramework)' == 'net4.8'" />

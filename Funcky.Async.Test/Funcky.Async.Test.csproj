@@ -1,12 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <TargetFrameworks>net9.0;net8.0</TargetFrameworks>
+        <OutputType>Exe</OutputType>
         <LangVersion>preview</LangVersion>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
         <!-- The async tests live in Funcky.Test (guarded by ASYNC_SUPPORTED, where they run on net10.0 against Funcky)
              and are linked into this project to run against Funcky.Async and System.Linq.AsyncEnumerable. -->
         <DefineConstants>$(DefineConstants);ASYNC_SUPPORTED</DefineConstants>
+        <!-- xUnit1051 asks to pass TestContext.Current.CancellationToken to every method that takes a token. These tests
+             call Funcky's own async operators, often deliberately without a token, to test exactly that overload. -->
+        <NoWarn>$(NoWarn);xUnit1051</NoWarn>
     </PropertyGroup>
     <ItemGroup>
         <!-- CI sets SystemLinqAsyncEnumerableVersion to the floor and the newest version of the allowed range. Only the test
@@ -14,16 +18,14 @@
              unifies the graph to the overridden version at runtime, so the tests run the shipped binary against the newer
              System.Linq.AsyncEnumerable exactly like a consumer does. -->
         <PackageReference Include="System.Linq.AsyncEnumerable" VersionOverride="$(SystemLinqAsyncEnumerableVersion)" Condition="'$(SystemLinqAsyncEnumerableVersion)' != ''" />
-        <PackageReference Include="FsCheck.Xunit" />
-        <PackageReference Include="Microsoft.NET.Test.Sdk" />
-        <PackageReference Include="xunit" />
-        <PackageReference Include="xunit.runner.visualstudio" />
+        <PackageReference Include="FsCheck.Xunit.v3" />
+        <PackageReference Include="xunit.v3" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Funcky.Async\Funcky.Async.csproj" />
         <ProjectReference Include="..\Funcky.FsCheck\Funcky.FsCheck.fsproj" />
         <ProjectReference Include="..\Funcky.Test.Internal\Funcky.Test.Internal.csproj" />
-        <ProjectReference Include="..\Funcky.Xunit\Funcky.Xunit.csproj" />
+        <ProjectReference Include="..\Funcky.Xunit.v3\Funcky.Xunit.v3.csproj" />
     </ItemGroup>
     <ItemGroup Label="Async tests shared with Funcky.Test">
         <Compile Include="..\Funcky.Test\AsyncGenerator.cs" />

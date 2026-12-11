@@ -88,6 +88,6 @@ public sealed class AttributeInSeveralAssembliesTest
         test.TestState.AdditionalProjects[OtherLibraryProjectName].Sources.Add(AttributeSource);
         test.TestState.AdditionalProjectReferences.Add(LibraryProjectName);
         test.TestState.AdditionalProjectReferences.Add(OtherLibraryProjectName);
-        await test.RunAsync();
+        await test.RunAsync(TestContext.Current.CancellationToken);
     }
 }

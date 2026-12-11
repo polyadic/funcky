@@ -1,8 +1,11 @@
+using System.Runtime.CompilerServices;
+
 namespace Funcky.Test.Extensions;
 
 internal sealed class SkipOnMonoFact : FactAttribute
 {
-    public SkipOnMonoFact()
+    public SkipOnMonoFact([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1)
+        : base(sourceFilePath, sourceLineNumber)
     {
         if (IsRunningOnMono())
         {

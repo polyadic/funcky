@@ -50,8 +50,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # Funcky.Xunit.v3 accepts xunit.v3 [1.0.1, 5); the floating versions test the newest release of each major.
-        xunitV3: [ '1.*', '2.*', '3.*', '4.*' ]
+        # Funcky.Xunit.v3 accepts xunit.v3 [1.0.1, 5): 1.0.1 is the floor, the floating versions test the newest release of each major.
+        xunitV3: [ '1.0.1', '1.*', '2.*', '3.*', '4.*' ]
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-dotnet@v4
