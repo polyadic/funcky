@@ -2,6 +2,13 @@
 All notable changes to this project will be documented in this file.
 Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Funcky.Xunit.v3 2.0.1
+
+* Fix (Funcky.Xunit.v3 2.0.1): the serializers for `Option`, `Either` and `Unit` are registered again in test projects
+  on xunit.v3 3.x and 4.x that do not reference `Microsoft.NET.Test.Sdk`. The build targets only looked at
+  `IsTestProject`, which those xunit.v3 versions no longer set; they now also accept `TestProject`, which every xunit.v3
+  version sets. Projects that set `FunckyRegisterXunitSerializers` by hand are not affected.
+
 ## Funcky 4.0.0 | Funcky.Async 2.0.0 | Funcky.Xunit 3.0.0 | Funcky.Xunit.v3 2.0.0 | Funcky.Analyzers 3.0.0
 
 The [upgrade guide](https://polyadic.github.io/funcky/book/upgrade-guide.html) walks through every breaking change

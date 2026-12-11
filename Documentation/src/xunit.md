@@ -214,9 +214,11 @@ An `Option<T>` or `Either<L, R>` is serializable when its content is serializabl
 
 The serializers register themselves. The package's build targets add the three assembly attributes
 `[assembly: Funcky.Xunit.RegisterOptionSerializer]`, `[assembly: Funcky.Xunit.RegisterEitherSerializer]` and
-`[assembly: Funcky.Xunit.RegisterUnitSerializer]` to every project that has `IsTestProject` set to `true`, which
-`Microsoft.NET.Test.Sdk` does. For a project that does not, set the MSBuild property `FunckyRegisterXunitSerializers` to
-`true`; set it to `false` to opt out and add the attributes by hand where you need them.
+`[assembly: Funcky.Xunit.RegisterUnitSerializer]` to every project that has `TestProject` or `IsTestProject` set to
+`true`. xunit.v3 sets `TestProject` in every test project, with or without `Microsoft.NET.Test.Sdk`; Funcky.Xunit.v3
+2.0.0 and older only looked at `IsTestProject`, which xunit.v3 3.x and newer no longer set. For a project that has
+neither, set the MSBuild property `FunckyRegisterXunitSerializers` to `true`; set it to `false` to opt out and add the
+attributes by hand where you need them.
 
 ## Where to go next
 
