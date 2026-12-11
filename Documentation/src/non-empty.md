@@ -77,3 +77,8 @@ once the value is passed as an `IEnumerable<T>`, `First()` is the LINQ method ag
 
 Two `NonEmpty<T>` are equal when they contain equal elements in the same order. That makes them usable in records and
 as dictionary keys, and lets tests compare them with `Assert.Equal`.
+
+## Combining
+
+On .NET 8 and newer, `NonEmpty<T>` is a [semigroup](./semigroups-and-monoids.md): `first.Combine(second)`
+concatenates two sequences, and `Fold()` combines a `NonEmpty` of semigroup values without needing an empty value.
