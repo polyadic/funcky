@@ -15,6 +15,7 @@
 * [Reader Monad](./reader.md)
 * [Lazy Monad](./lazy.md)
 * [NonEmpty Sequences](./non-empty.md)
+* [Semigroups and Monoids](./semigroups-and-monoids.md)
 * [Functional Helpers](./functional-helpers/functional-helpers.md)
   * [NoOperation](./functional-helpers/no-operation.md)
   * [Identity](./functional-helpers/identity.md)

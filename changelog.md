@@ -11,6 +11,13 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   implements `IReadOnlyList<T>`, compares by its elements, and has no collection expression builder on purpose, because
   `[]` would compile and could only fail at runtime. See the
   [NonEmpty chapter](https://polyadic.github.io/funcky/book/non-empty.html).
+* New (.NET 8 and newer): `ISemigroup<TSelf>` and `IMonoid<TSelf>`, for types whose values can be combined, with
+  static abstract `Combine` and `Empty`. `left.Combine(right)` combines two values, `Fold()` combines a sequence of
+  monoids (`Empty` for none), a `NonEmpty` of semigroups, or the present values of a sequence of `Option`s, and
+  `Option<T>.Combine` combines two optional semigroup values with `None` as the empty value. `NonEmpty<T>` is a
+  semigroup (concatenation) and `Unit` a monoid. Types of the base class library such as `int` and `string` are not,
+  because an interface cannot be added to them. See the
+  [Semigroups and Monoids chapter](https://polyadic.github.io/funcky/book/semigroups-and-monoids.html).
 
 ## Funcky.Xunit.v3 2.0.1
 

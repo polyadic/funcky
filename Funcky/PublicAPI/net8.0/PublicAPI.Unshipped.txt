@@ -28,3 +28,21 @@ static Funcky.NonEmpty.Create<T>(T head, System.Collections.Generic.IEnumerable<
 static Funcky.NonEmpty.Create<T>(T head, params T[]! tail) -> Funcky.NonEmpty<T>!
 static Funcky.NonEmpty<T>.operator !=(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<T>? right) -> bool
 static Funcky.NonEmpty<T>.operator ==(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<T>? right) -> bool
+Funcky.Extensions.EnumerableExtensions.extension<TItem>(System.Collections.Generic.IEnumerable<Funcky.Monads.Option<TItem>>!)
+Funcky.Extensions.EnumerableExtensions.extension<TItem>(System.Collections.Generic.IEnumerable<Funcky.Monads.Option<TItem>>!).Fold() -> Funcky.Monads.Option<TItem>
+Funcky.Extensions.EnumerableExtensions.extension<TSource>(Funcky.NonEmpty<TSource>!)
+Funcky.Extensions.EnumerableExtensions.extension<TSource>(Funcky.NonEmpty<TSource>!).Fold() -> TSource
+Funcky.Extensions.EnumerableExtensions.extension<TSource>(System.Collections.Generic.IEnumerable<TSource>!).Fold() -> TSource
+Funcky.IMonoid<TSelf>
+Funcky.IMonoid<TSelf>.Empty.get -> TSelf
+Funcky.ISemigroup<TSelf>
+Funcky.ISemigroup<TSelf>.Combine(TSelf left, TSelf right) -> TSelf
+Funcky.Monads.OptionExtensions.extension<TItem>(Funcky.Monads.Option<TItem>).Combine(Funcky.Monads.Option<TItem> other) -> Funcky.Monads.Option<TItem>
+Funcky.SemigroupExtensions
+Funcky.SemigroupExtensions.extension<TSelf>(TSelf)
+Funcky.SemigroupExtensions.extension<TSelf>(TSelf).Combine(TSelf right) -> TSelf
+static Funcky.Extensions.EnumerableExtensions.Fold<TItem>(this System.Collections.Generic.IEnumerable<Funcky.Monads.Option<TItem>>! source) -> Funcky.Monads.Option<TItem>
+static Funcky.Extensions.EnumerableExtensions.Fold<TSource>(this Funcky.NonEmpty<TSource>! source) -> TSource
+static Funcky.Extensions.EnumerableExtensions.Fold<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> TSource
+static Funcky.Monads.OptionExtensions.Combine<TItem>(this Funcky.Monads.Option<TItem> option, Funcky.Monads.Option<TItem> other) -> Funcky.Monads.Option<TItem>
+static Funcky.SemigroupExtensions.Combine<TSelf>(this TSelf left, TSelf right) -> TSelf
