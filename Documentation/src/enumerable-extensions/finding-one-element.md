@@ -31,6 +31,9 @@ The element type is constrained to `notnull`. If your sequence contains `null`s,
 See the [Option Monad](../option.md) chapter for what to do with the result, and the
 [TryVerb-pattern](../try-pattern.md) for the same idea applied to the rest of the BCL.
 
+If a sequence can never be empty, say so in its type instead: on a [`NonEmpty<T>`](../non-empty.md) (since
+Funcky 4.1.0) `First`, `Last`, `Min`, `Max` and the seedless `Aggregate` return the element directly.
+
 {{#include ./first-or-none.md}}
 
 {{#include ./last-or-none.md}}

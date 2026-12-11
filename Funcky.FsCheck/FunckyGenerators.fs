@@ -77,6 +77,12 @@ type FunckyGenerators =
         map |> ArbMap.arbitrary<NonNull<'a>>
             |> Arb.convert (fun x -> Lazy.Return(x.Get)) (fun x -> NonNull(x.Value))
 
+    static member nonEmpty<'a>(map) =
+        Arb.fromGen (
+            gen { let! head = map |> FunckyArb.generateNonNull<'a>
+                  let! tail = map |> FunckyArb.generateNonNull<'a> |> Gen.listOf
+                  return Funcky.NonEmpty.Create(head, tail :> seq<'a>) })
+
     static member generateReader<'env, 'a>(map) =
         Arb.fromGen (
             map |> ArbMap.generate<Func<'env, NonNull<'a>>>
