@@ -163,17 +163,27 @@ public readonly partial struct Result<TValidResult> : IEquatable<Result<TValidRe
         => new($"Unreachable: Enum variant {_state} is not handled");
 
     #if !SET_CURRENT_STACK_TRACE_SUPPORTED
-    /// <summary>The current stack trace without the frames of <see cref="Result{TValidResult}"/> itself, so that it starts
-    /// in the method that created the error, whether through <see cref="Error"/> or the union conversion.</summary>
+    /// <summary>The current stack trace without the frames of Funcky itself, so that it starts in the method that created the error,
+    /// whether through <see cref="Error"/>, the union conversion or a conversion to <see cref="Result{TValidResult}"/>.</summary>
+    /// <remarks>This is what <c>StackTraceHidden</c> does on the frameworks with <c>SetCurrentStackTrace</c>: every method that
+    /// carries that attribute there has to be skipped here as well.</remarks>
     private static StackTrace CallerStackTrace()
     {
-        var framesToSkip = new StackTrace(false).GetFrames()?.TakeWhile(IsResultFrame).Count() ?? 0;
+        var framesToSkip = new StackTrace(false).GetFrames()?.TakeWhile(IsHiddenFrame).Count() ?? 0;
         return new StackTrace(framesToSkip, true);
     }
 
-    private static bool IsResultFrame(StackFrame frame)
-        => frame.GetMethod()?.DeclaringType is { IsGenericType: true } type
+    private static bool IsHiddenFrame(StackFrame frame)
+        => frame.GetMethod() is { DeclaringType: { } type } method
+            && (IsResultType(type) || IsConversionToResult(method, type));
+
+    private static bool IsResultType(Type type)
+        => type.IsGenericType
             && (type.GetGenericTypeDefinition() == typeof(Result<>) || type.GetGenericTypeDefinition() == typeof(Result<>.IUnionMembers));
+
+    private static bool IsConversionToResult(System.Reflection.MethodBase method, Type type)
+        => method.Name == nameof(Option<int>.ToResult)
+            && ((type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Option<>)) || type == typeof(EitherExtensions));
     #endif
 }
 
