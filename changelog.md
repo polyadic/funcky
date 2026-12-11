@@ -11,6 +11,8 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   side that is an exception. Like `Result<T>.Error`, `ToResult` sets the stack trace of an exception that was never
   thrown. The [result chapter](https://polyadic.github.io/funcky/book/result.html#converting-between-option-result-and-either)
   lists every conversion.
+* Documentation: the Either chapter explains `Either<TError, T>` as the result with a typed error (Funcky has no
+  `Result<T, TError>`) and when to pick `Option`, `Result` or `Either`.
 
 ## Funcky.Xunit.v3 2.0.1
 

@@ -118,6 +118,52 @@ Either<OrderError, Customer> FindCustomer(string customerId)
     => LookupCustomer(customerId).SelectLeft(notFound => (OrderError)notFound);
 ```
 
+## Either as a result with a typed error
+
+Funcky has no `Result<T, TError>`, because `Either<TError, T>` already is one: `Right` is the success, `Left` carries
+the error, and every operator, query syntax included, works on the success and passes the error through. Use the
+error type to say what can go wrong. Declare the `OrderError` hierarchy from the top of this chapter `closed` instead
+of `abstract` (C# 15, .NET 11), and the compiler also knows every case:
+
+```cs
+public closed record OrderError;
+public sealed record CustomerNotFound(string CustomerId) : OrderError;
+public sealed record OutOfStock(string ProductId, int Available) : OrderError;
+
+IActionResult response = PlaceOrder(customerId, productId, quantity).Match(
+    left: error => error switch
+    {
+        CustomerNotFound notFound => NotFound($"no customer {notFound.CustomerId}"),
+        OutOfStock outOfStock => Conflict($"only {outOfStock.Available} left"),
+    },
+    right: order => Created(order));
+```
+
+The `switch` needs no discard arm. When a new kind of error joins the hierarchy, every `switch` that does not handle
+it gets a warning, so the new case cannot be forgotten.
+
+### `Result`, `Either` or `Option`?
+
+| Your failure is … | Use |
+|---|---|
+| a missing value, and the reason does not matter | [`Option<T>`](./option.md) |
+| an exception: unexpected, from I/O or the base class library, possibly rethrown at the boundary | [`Result<T>`](./result.md) |
+| an expected outcome that is part of your domain and that the caller handles | `Either<TError, T>` |
+
+An exception in a `Result<T>` keeps its stack trace and can be rethrown with `GetOrThrow`. An error in an
+`Either<TError, T>` is a plain value: it has no stack trace, costs nothing to create, and the caller can handle every
+case of it exhaustively.
+
+The types meet at the boundaries between layers, for example when a repository returns a `Result<T>` and the domain
+works with `Either<OrderError, T>`. Convert there instead of writing `Match` by hand: `ToEither()` turns a result
+into an `Either<Exception, T>`, `SelectLeft` maps the exception to your error type, and `ToResult()` goes the other
+way once the left side is an exception (all since Funcky 4.1.0, see the
+[table of conversions](./result.md#converting-between-option-result-and-either)).
+
+Like every monad, `Either` stops at the first error: in a chain of `SelectMany` or `from` clauses, the first `Left`
+skips the rest. To report the errors of many independent operations, run them all and split the outcomes with
+[`Partition`](#partition).
+
 ## Operations specific to `Either<L, R>`
 
 ### `SelectLeft`

@@ -7,8 +7,9 @@ or `Error` with an `Exception`. Where [`Option<T>`](./option.md) only tells you 
 The type is deliberately tied to `Exception`. Funcky does not introduce its own error hierarchy; the error case
 carries whatever your code or the BCL already throws. This makes `Result<T>` the natural return type for a
 function that would otherwise throw, and it means an error can be turned back into a thrown exception at the
-boundary without losing information. When the error type should be something else, use
-[`Either<L, R>`](./either.md).
+boundary without losing information. When the error type should be something else, for example an expected
+domain error that the caller handles case by case, use [`Either<TError, T>`](./either.md#either-as-a-result-with-a-typed-error):
+it is Funcky's result with a typed error, and the Either chapter explains when to pick which.
 
 ## Think of it as `Option<T>` with a reason
 
