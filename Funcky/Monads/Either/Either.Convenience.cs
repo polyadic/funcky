@@ -47,4 +47,11 @@ public readonly partial struct Either<TLeft, TRight>
     [Pure]
     public TRight GetOrElse(Func<TLeft, TRight> fallback)
         => Match(left: fallback, right: Identity);
+
+    /// <summary>Converts the either to a validation: the right value is valid, the left value becomes its only error.</summary>
+    [Pure]
+    public Validation<TLeft, TRight> ToValidation()
+        => TryGetValue(out var right, out var left)
+            ? Validation<TLeft, TRight>.Valid(right)
+            : Validation<TLeft, TRight>.Invalid(left);
 }

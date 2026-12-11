@@ -83,6 +83,11 @@ type FunckyGenerators =
                   let! tail = map |> FunckyArb.generateNonNull<'a> |> Gen.listOf
                   return Funcky.NonEmpty.Create(head, tail :> seq<'a>) })
 
+    static member validation<'e, 'a>(map) =
+        (Arb.fromGen << Gen.oneof) [
+            map |> FunckyArb.generateNonNull<'a> |> Gen.map (fun valid -> Validation<'e, 'a>.Valid(valid))
+            map |> ArbMap.generate<Funcky.NonEmpty<'e>> |> Gen.map (fun (errors: Funcky.NonEmpty<'e>) -> Validation<'e, 'a>.Invalid(errors))]
+
     static member generateReader<'env, 'a>(map) =
         Arb.fromGen (
             map |> ArbMap.generate<Func<'env, NonNull<'a>>>

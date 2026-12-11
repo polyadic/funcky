@@ -11,6 +11,7 @@ Each study is self-contained and comes with the full program, which compiles aga
 | [Simplify `if null` by using an `Option`](./if-null-to-option.md) | Refactor a chain of null checks step by step    | `Option`, `FromNullable`, `Select`, `AndThen`, `GetOrElse`                             |
 | [Formatting a calendar page](./calendar.md)             | Lay out a yearly calendar as a streaming pipeline         | `Enumerable.Successors`, `AdjacentGroupBy`, `Chunk`, `Transpose`, `JoinToString`, `Curry` |
 | [Importing a CSV file](./csv-import.md)                 | Parse and validate records, report or reject bad lines    | `ParseOrNone`, `Either`, LINQ over monads, `Partition`, `Sequence`, `WithIndex`, `MaxByOrNone`, `Pairwise`, `InclusiveScan` |
+| [Validating a reservation](./reservation-validation.md)  | Validate a request and report every error at once         | `Validation`, `Zip`, `Then`, `ToValidation`, `ParseOrNone`                             |
 
 If you have a task that you solved with Funcky and that shows an aspect none of these cover, a new case study is a
 welcome contribution.
