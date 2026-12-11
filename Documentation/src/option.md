@@ -288,7 +288,7 @@ IEnumerable<int> items = option.ToEnumerable(); // Some(x) -> [x], None -> []
 [λ1008](./analyzer-rules/λ1008.md) will flag a `Match` that re-implements it.
 
 When the other side wants a reason for the missing value, convert to a [`Result`](./result.md) or an
-[`Either`](./either.md) instead:
+[`Either`](./either.md) instead (`ToResult` since Funcky 4.1.0):
 
 ```cs
 Result<Customer> customer = customers.GetValueOrNone(customerId)

@@ -186,17 +186,17 @@ Result<Order> order = PlaceOrder(customerId, productId, quantity)
 ## Converting between `Option`, `Result` and `Either`
 
 When code that returns an option, a result or an either meets code that expects one of the others, convert instead of
-writing the `Match` by hand:
+writing the `Match` by hand. The conversions marked 4.1.0 are new in Funcky 4.1.0:
 
-| From | To | Conversion |
-|---|---|---|
-| `Option<T>` | `Result<T>` | `option.ToResult(exception)` or `option.ToResult(() => exception)` |
-| `Option<R>` | `Either<L, R>` | `option.ToEither(left)` or `option.ToEither(() => left)` |
-| `Result<T>` | `Option<T>` | `result.OkOrNone()`, which discards the exception |
-| `Result<T>` | `Option<Exception>` | `result.ErrorOrNone()` |
-| `Result<T>` | `Either<Exception, T>` | `result.ToEither()` |
-| `Either<L, R>` | `Option<L>` / `Option<R>` | `either.LeftOrNone()` / `either.RightOrNone()` |
-| `Either<TException, R>` | `Result<R>` | `either.ToResult()`, for a left side that is an exception |
+| From | To | Conversion | Since |
+|---|---|---|---|
+| `Option<T>` | `Result<T>` | `option.ToResult(exception)` or `option.ToResult(() => exception)` | 4.1.0 |
+| `Option<R>` | `Either<L, R>` | `option.ToEither(left)` or `option.ToEither(() => left)` | |
+| `Result<T>` | `Option<T>` | `result.OkOrNone()`, which discards the exception | 4.1.0 |
+| `Result<T>` | `Option<Exception>` | `result.ErrorOrNone()` | 4.1.0 |
+| `Result<T>` | `Either<Exception, T>` | `result.ToEither()` | 4.1.0 |
+| `Either<L, R>` | `Option<L>` / `Option<R>` | `either.LeftOrNone()` / `either.RightOrNone()` | |
+| `Either<TException, R>` | `Result<R>` | `either.ToResult()`, for a left side that is an exception | 4.1.0 |
 
 ```cs
 Result<Customer> customer = customers.GetValueOrNone(customerId)

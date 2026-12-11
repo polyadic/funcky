@@ -154,6 +154,8 @@ use `SelectLeft` when you need the base type.
 
 ### `ToResult`
 
+*Since Funcky 4.1.0.*
+
 An either whose left side is an exception converts to a [`Result`](./result.md) with `ToResult`, and
 `Result<T>.ToEither()` goes back to an `Either<Exception, T>`. For another left type, turn it into an exception with
 `SelectLeft` first:
