@@ -28,3 +28,80 @@ static Funcky.NonEmpty.Create<T>(T head, System.Collections.Generic.IEnumerable<
 static Funcky.NonEmpty.Create<T>(T head, params T[]! tail) -> Funcky.NonEmpty<T>!
 static Funcky.NonEmpty<T>.operator !=(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<T>? right) -> bool
 static Funcky.NonEmpty<T>.operator ==(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<T>? right) -> bool
+Funcky.Extensions.EnumerableExtensions.extension<TError, TSource>(System.Collections.Generic.IEnumerable<Funcky.Monads.Validation<TError, TSource>>!)
+Funcky.Extensions.EnumerableExtensions.extension<TError, TSource>(System.Collections.Generic.IEnumerable<Funcky.Monads.Validation<TError, TSource>>!).Sequence() -> Funcky.Monads.Validation<TError, System.Collections.Generic.IReadOnlyList<TSource>!>
+Funcky.Monads.Either<TLeft, TRight>.ToValidation() -> Funcky.Monads.Validation<TLeft, TRight>
+Funcky.Monads.Invalid<TError>
+Funcky.Monads.Invalid<TError>.Deconstruct(out Funcky.NonEmpty<TError>! errors) -> void
+Funcky.Monads.Invalid<TError>.Equals(Funcky.Monads.Invalid<TError> other) -> bool
+Funcky.Monads.Invalid<TError>.Errors.get -> Funcky.NonEmpty<TError>!
+Funcky.Monads.Invalid<TError>.Invalid() -> void
+Funcky.Monads.Invalid<TError>.Invalid(Funcky.NonEmpty<TError>! errors) -> void
+Funcky.Monads.Valid<TValid>
+Funcky.Monads.Valid<TValid>.Deconstruct(out TValid value) -> void
+Funcky.Monads.Valid<TValid>.Equals(Funcky.Monads.Valid<TValid> other) -> bool
+Funcky.Monads.Valid<TValid>.Valid() -> void
+Funcky.Monads.Valid<TValid>.Valid(TValid value) -> void
+Funcky.Monads.Valid<TValid>.Value.get -> TValid
+Funcky.Monads.Validation
+Funcky.Monads.Validation<TError, TValid>
+Funcky.Monads.Validation<TError, TValid>.Equals(Funcky.Monads.Validation<TError, TValid> other) -> bool
+Funcky.Monads.Validation<TError, TValid>.ErrorsOrNone() -> Funcky.Monads.Option<Funcky.NonEmpty<TError>!>
+Funcky.Monads.Validation<TError, TValid>.GetOrElse(System.Func<Funcky.NonEmpty<TError>!, TValid>! fallback) -> TValid
+Funcky.Monads.Validation<TError, TValid>.GetOrElse(TValid fallback) -> TValid
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.Create(Funcky.Monads.Invalid<TError> invalid) -> Funcky.Monads.Validation<TError, TValid>
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.Create(Funcky.Monads.Valid<TValid> valid) -> Funcky.Monads.Validation<TError, TValid>
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.HasValue.get -> bool
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.TryGetValue(out Funcky.Monads.Invalid<TError> invalid) -> bool
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.TryGetValue(out Funcky.Monads.Valid<TValid> valid) -> bool
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.Value.get -> object?
+Funcky.Monads.Validation<TError, TValid>.Inspect(System.Action<TValid>! inspector) -> Funcky.Monads.Validation<TError, TValid>
+Funcky.Monads.Validation<TError, TValid>.InspectErrors(System.Action<Funcky.NonEmpty<TError>!>! inspector) -> Funcky.Monads.Validation<TError, TValid>
+Funcky.Monads.Validation<TError, TValid>.Match<TMatchResult>(System.Func<Funcky.NonEmpty<TError>!, TMatchResult>! invalid, System.Func<TValid, TMatchResult>! valid) -> TMatchResult
+Funcky.Monads.Validation<TError, TValid>.Select<TResult>(System.Func<TValid, TResult>! selector) -> Funcky.Monads.Validation<TError, TResult>
+Funcky.Monads.Validation<TError, TValid>.SelectErrors<TResult>(System.Func<TError, TResult>! selector) -> Funcky.Monads.Validation<TResult, TValid>
+Funcky.Monads.Validation<TError, TValid>.Switch(System.Action<Funcky.NonEmpty<TError>!>! invalid, System.Action<TValid>! valid) -> void
+Funcky.Monads.Validation<TError, TValid>.Then<TResult>(System.Func<TValid, Funcky.Monads.Validation<TError, TResult>>! next) -> Funcky.Monads.Validation<TError, TResult>
+Funcky.Monads.Validation<TError, TValid>.ToEither() -> Funcky.Monads.Either<Funcky.NonEmpty<TError>!, TValid>
+Funcky.Monads.Validation<TError, TValid>.ValidOrNone() -> Funcky.Monads.Option<TValid>
+Funcky.Monads.Validation<TError, TValid>.Validation() -> void
+Funcky.Monads.Validation<TError, TValid>.Zip<TOther, TResult>(Funcky.Monads.Validation<TError, TOther> other, System.Func<TValid, TOther, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+Funcky.Monads.Validation<TError, TValid>.Zip<TOther>(Funcky.Monads.Validation<TError, TOther> other) -> Funcky.Monads.Validation<TError, (TValid First, TOther Second)>
+Funcky.Monads.Validation<TError>
+override Funcky.Monads.Invalid<TError>.Equals(object? obj) -> bool
+override Funcky.Monads.Invalid<TError>.GetHashCode() -> int
+override Funcky.Monads.Invalid<TError>.ToString() -> string!
+override Funcky.Monads.Valid<TValid>.Equals(object? obj) -> bool
+override Funcky.Monads.Valid<TValid>.GetHashCode() -> int
+override Funcky.Monads.Valid<TValid>.ToString() -> string!
+override Funcky.Monads.Validation<TError, TValid>.Equals(object? obj) -> bool
+override Funcky.Monads.Validation<TError, TValid>.GetHashCode() -> int
+override Funcky.Monads.Validation<TError, TValid>.ToString() -> string!
+static Funcky.Extensions.EnumerableExtensions.Sequence<TError, TSource>(this System.Collections.Generic.IEnumerable<Funcky.Monads.Validation<TError, TSource>>! source) -> Funcky.Monads.Validation<TError, System.Collections.Generic.IReadOnlyList<TSource>!>
+static Funcky.Extensions.EnumerableExtensions.Traverse<TSource, TError, TValid>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, Funcky.Monads.Validation<TError, TValid>>! selector) -> Funcky.Monads.Validation<TError, System.Collections.Generic.IReadOnlyList<TValid>!>
+static Funcky.Monads.Invalid<TError>.operator !=(Funcky.Monads.Invalid<TError> left, Funcky.Monads.Invalid<TError> right) -> bool
+static Funcky.Monads.Invalid<TError>.operator ==(Funcky.Monads.Invalid<TError> left, Funcky.Monads.Invalid<TError> right) -> bool
+static Funcky.Monads.OptionExtensions.ToValidation<TError, TValid>(this Funcky.Monads.Option<TValid> option, System.Func<TError>! error) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.OptionExtensions.ToValidation<TError, TValid>(this Funcky.Monads.Option<TValid> option, TError error) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Valid<TValid>.operator !=(Funcky.Monads.Valid<TValid> left, Funcky.Monads.Valid<TValid> right) -> bool
+static Funcky.Monads.Valid<TValid>.operator ==(Funcky.Monads.Valid<TValid> left, Funcky.Monads.Valid<TValid> right) -> bool
+static Funcky.Monads.Validation.Invalid<TError>(Funcky.NonEmpty<TError>! errors) -> Funcky.Monads.Invalid<TError>
+static Funcky.Monads.Validation.Invalid<TError>(TError error) -> Funcky.Monads.Invalid<TError>
+static Funcky.Monads.Validation.Valid<TValid>(TValid valid) -> Funcky.Monads.Valid<TValid>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, T4, T5, T6, T7, T8, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, Funcky.Monads.Validation<TError, T4> validation4, Funcky.Monads.Validation<TError, T5> validation5, Funcky.Monads.Validation<TError, T6> validation6, Funcky.Monads.Validation<TError, T7> validation7, Funcky.Monads.Validation<TError, T8> validation8, System.Func<T1, T2, T3, T4, T5, T6, T7, T8, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, T4, T5, T6, T7, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, Funcky.Monads.Validation<TError, T4> validation4, Funcky.Monads.Validation<TError, T5> validation5, Funcky.Monads.Validation<TError, T6> validation6, Funcky.Monads.Validation<TError, T7> validation7, System.Func<T1, T2, T3, T4, T5, T6, T7, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, T4, T5, T6, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, Funcky.Monads.Validation<TError, T4> validation4, Funcky.Monads.Validation<TError, T5> validation5, Funcky.Monads.Validation<TError, T6> validation6, System.Func<T1, T2, T3, T4, T5, T6, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, T4, T5, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, Funcky.Monads.Validation<TError, T4> validation4, Funcky.Monads.Validation<TError, T5> validation5, System.Func<T1, T2, T3, T4, T5, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, T4, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, Funcky.Monads.Validation<TError, T4> validation4, System.Func<T1, T2, T3, T4, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, System.Func<T1, T2, T3, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, System.Func<T1, T2, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation<TError, TValid>.Invalid(Funcky.NonEmpty<TError>! errors) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.Invalid(TError error) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.Valid(TValid valid) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.implicit operator Funcky.Monads.Validation<TError, TValid>(Funcky.Monads.Invalid<TError> invalid) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.implicit operator Funcky.Monads.Validation<TError, TValid>(Funcky.Monads.Valid<TValid> valid) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.implicit operator Funcky.Monads.Validation<TError, TValid>(TValid valid) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.operator !=(Funcky.Monads.Validation<TError, TValid> left, Funcky.Monads.Validation<TError, TValid> right) -> bool
+static Funcky.Monads.Validation<TError, TValid>.operator ==(Funcky.Monads.Validation<TError, TValid> left, Funcky.Monads.Validation<TError, TValid> right) -> bool
+static Funcky.Monads.Validation<TError>.Return<TValid>(TValid valid) -> Funcky.Monads.Validation<TError, TValid>
