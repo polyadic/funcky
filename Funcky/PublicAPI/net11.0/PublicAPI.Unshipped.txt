@@ -1,1 +1,32 @@
 #nullable enable
+Funcky.Extensions.AsyncEnumerableExtensions.extension<TSource>(System.Collections.Generic.IAsyncEnumerable<TSource>!).ToNonEmptyOrNoneAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>>
+Funcky.Extensions.EnumerableExtensions.extension<TSource>(System.Collections.Generic.IEnumerable<TSource>!).ToNonEmptyOrNone() -> Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>
+Funcky.NonEmpty
+Funcky.NonEmpty<T>
+Funcky.NonEmpty<T>.Aggregate(System.Func<T, T, T>! func) -> T
+Funcky.NonEmpty<T>.Append(T element) -> Funcky.NonEmpty<T>!
+Funcky.NonEmpty<T>.Concat(System.Collections.Generic.IEnumerable<T>! second) -> Funcky.NonEmpty<T>!
+Funcky.NonEmpty<T>.Count.get -> int
+Funcky.NonEmpty<T>.Equals(Funcky.NonEmpty<T>? other) -> bool
+Funcky.NonEmpty<T>.First() -> T
+Funcky.NonEmpty<T>.GetEnumerator() -> System.Collections.Generic.IEnumerator<T>!
+Funcky.NonEmpty<T>.Head.get -> T
+Funcky.NonEmpty<T>.Last() -> T
+Funcky.NonEmpty<T>.Max() -> T
+Funcky.NonEmpty<T>.MaxBy<TKey>(System.Func<T, TKey>! keySelector) -> T
+Funcky.NonEmpty<T>.Min() -> T
+Funcky.NonEmpty<T>.MinBy<TKey>(System.Func<T, TKey>! keySelector) -> T
+Funcky.NonEmpty<T>.Prepend(T element) -> Funcky.NonEmpty<T>!
+Funcky.NonEmpty<T>.Select<TResult>(System.Func<T, TResult>! selector) -> Funcky.NonEmpty<TResult>!
+Funcky.NonEmpty<T>.SelectMany<TCollection, TResult>(System.Func<T, Funcky.NonEmpty<TCollection>!>! collectionSelector, System.Func<T, TCollection, TResult>! resultSelector) -> Funcky.NonEmpty<TResult>!
+Funcky.NonEmpty<T>.SelectMany<TResult>(System.Func<T, Funcky.NonEmpty<TResult>!>! selector) -> Funcky.NonEmpty<TResult>!
+Funcky.NonEmpty<T>.Tail.get -> System.Collections.Generic.IReadOnlyList<T>!
+Funcky.NonEmpty<T>.this[int index].get -> T
+override Funcky.NonEmpty<T>.Equals(object? obj) -> bool
+override Funcky.NonEmpty<T>.GetHashCode() -> int
+static Funcky.Extensions.AsyncEnumerableExtensions.ToNonEmptyOrNoneAsync<TSource>(this System.Collections.Generic.IAsyncEnumerable<TSource>! source, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>>
+static Funcky.Extensions.EnumerableExtensions.ToNonEmptyOrNone<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>
+static Funcky.NonEmpty.Create<T>(T head, System.Collections.Generic.IEnumerable<T>! tail) -> Funcky.NonEmpty<T>!
+static Funcky.NonEmpty.Create<T>(T head, params T[]! tail) -> Funcky.NonEmpty<T>!
+static Funcky.NonEmpty<T>.operator !=(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<T>? right) -> bool
+static Funcky.NonEmpty<T>.operator ==(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<T>? right) -> bool

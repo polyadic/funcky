@@ -2,6 +2,16 @@
 All notable changes to this project will be documented in this file.
 Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased: Funcky 4.1.0
+
+* New: `NonEmpty<T>`, an immutable sequence with at least one element. `First`, `Last`, `Min`, `Max`, `MinBy`, `MaxBy`
+  and the seedless `Aggregate` cannot throw on it, and `Select`, `SelectMany`, `Append`, `Prepend` and `Concat` return a
+  `NonEmpty` again. Create one with `NonEmpty.Create(head, tail…)`, or from any sequence with `ToNonEmptyOrNone()`, which
+  returns `None` for an empty one (`ToNonEmptyOrNoneAsync` on `IAsyncEnumerable<T>`, also in Funcky.Async). It
+  implements `IReadOnlyList<T>`, compares by its elements, and has no collection expression builder on purpose, because
+  `[]` would compile and could only fail at runtime. See the
+  [NonEmpty chapter](https://polyadic.github.io/funcky/book/non-empty.html).
+
 ## Funcky.Xunit.v3 2.0.1
 
 * Fix (Funcky.Xunit.v3 2.0.1): the serializers for `Option`, `Either` and `Unit` are registered again in test projects
