@@ -86,7 +86,32 @@ it. The built-in policies:
 | `ConstantDelayPolicy(maxRetries, delay)`            | `delay`                                     |
 | `LinearBackOffRetryPolicy(maxRetries, firstDelay)`  | `firstDelay × n`                            |
 | `ExponentialBackOffRetryPolicy(maxRetries, firstDelay)` | `firstDelay × 1.5ⁿ⁻¹`, so the first retry waits `firstDelay` |
+| `ExponentialBackOffRetryPolicy(maxRetries, firstDelay, factor)` | `firstDelay × factorⁿ⁻¹` (since Funcky 4.1.0) |
 | `DoNotRetryPolicy()`                                | no retries at all                           |
 
 `DoNotRetryPolicy` is useful as a default or in tests, where the retry wrapper should be transparent.
-Implement the interface yourself for jitter, a cap on the delay, or a delay that depends on external state.
+A delay that would overflow `TimeSpan` (a long exponential back-off) becomes `TimeSpan.MaxValue` instead of throwing.
+Implement the interface yourself for a delay that depends on external state.
+
+### Capping the delay and adding jitter
+
+*Since Funcky 4.1.0.*
+
+Two extension methods wrap any policy, also your own, and keep its number of retries:
+
+* `WithMaxDelay(maxDelay)` limits every delay to `maxDelay`, so a back-off stops growing at some point.
+* `WithJitter(random)` spreads every delay randomly over ±20 % of it, and `WithJitter(random, ratio)` over
+  `delay × [1 − ratio, 1 + ratio]`. Clients that failed at the same moment then do not all retry at the same moment.
+
+```cs
+var retryPolicy = new ExponentialBackOffRetryPolicy(maxRetries: 8, firstDelay: TimeSpan.FromMilliseconds(100), factor: 2)
+    .WithJitter(Random.Shared)
+    .WithMaxDelay(TimeSpan.FromSeconds(10));
+```
+
+The order matters: the policy applied last has the final word. Jitter before the cap, as above, never waits longer than
+`maxDelay`; the cap before the jitter spreads the capped delays and may exceed `maxDelay` by up to the ratio.
+
+`WithJitter` takes the `Random` as a parameter, so a test can pass a seeded or fake one and get predictable delays.
+A `Random` instance is not thread-safe: pass `Random.Shared` (.NET 6 and newer) when the policy is used by several
+retries at once.

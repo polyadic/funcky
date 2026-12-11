@@ -9,5 +9,5 @@ public sealed class LinearBackOffRetryPolicy(int maxRetries, TimeSpan firstDelay
 
     public int MaxRetries { get; } = MaxRetriesValidator.Validate(maxRetries);
 
-    public TimeSpan Delay(int retryCount) => _firstDelay.Multiply(retryCount);
+    public TimeSpan Delay(int retryCount) => DelayArithmetic.SaturatingMultiply(_firstDelay, retryCount);
 }
