@@ -4,6 +4,10 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased: Funcky 4.1.0
 
+* New (Funcky.Analyzers 3.1.0): [λ1019](https://polyadic.github.io/funcky/analyzer-rules/λ1019.html) reports a discarded call or
+  object creation that returns an `Option`, `Result`, `Either` or `Validation` of something disposable, e.g.
+  `_ = Option.Some(File.OpenRead(path));`: nothing disposes the value, and the disposal analyzers do not see it. The
+  code fix disposes the content with the monad's `Switch`.
 * New: conversions between `Option`, `Result` and `Either`, so code no longer writes the `Match` by hand.
   `Option<T>.ToResult(exception)` and `ToResult(() => exception)` turn `None` into an error, like `ToEither` does for
   `Either`. `Result<T>.OkOrNone()` and `ErrorOrNone()` keep one side, like `LeftOrNone`/`RightOrNone` on `Either`.
