@@ -2,25 +2,53 @@ using System.Text.Json;
 #if NET6_0_OR_GREATER
 using System.Text.Json.Serialization;
 #endif
+#if JSON_SERIALIZER_OPTIONS_TRY_GET_TYPE_INFO
+using System.Text.Json.Serialization.Metadata;
+#endif
 
 namespace Funcky.Internal;
 
-/// <summary>The converters of <see cref="NonEmpty{T}"/> and <see cref="Validation{TError, TValid}"/> serialize their content in calls of their
-/// own, and System.Text.Json keeps the reference state of <c>ReferenceHandler.Preserve</c> per call. Their output would repeat <c>$id</c>
-/// values and contain <c>$ref</c>s that cannot be resolved, so they reject the setting instead.</summary>
+/// <summary>Funcky's converters serialize their content in calls of their own, and System.Text.Json keeps the reference state of
+/// <c>ReferenceHandler.Preserve</c> per call: the content would repeat <c>$id</c> values of the enclosing document and contain <c>$ref</c>s
+/// that cannot be resolved (#1116). The converters reject the setting where that can happen instead of writing broken metadata.</summary>
 internal static class JsonReferences
 {
+    /// <summary>For <see cref="NonEmpty{T}"/> and <see cref="Validation{TError, TValid}"/>, whose arrays always carry reference metadata.</summary>
     public static void ThrowIfPreserving(JsonSerializerOptions options, Type typeToConvert)
     {
-        if (options.ReferenceHandler is { } referenceHandler && !IgnoresCycles(referenceHandler))
+        if (IsPreserving(options))
         {
-            throw new NotSupportedException(
-                $"{typeToConvert} does not support JsonSerializerOptions.ReferenceHandler: its content is serialized separately from the enclosing value, so references could not be preserved across it.");
+            throw NotSupported(typeToConvert);
         }
     }
 
+    /// <summary>For <see cref="Option{TItem}"/>, <see cref="Result{TValidResult}"/> and <see cref="Either{TLeft, TRight}"/>: only a payload that
+    /// System.Text.Json would write with reference metadata is a problem, so an <c>Option&lt;int&gt;</c> or <c>Option&lt;string&gt;</c> keeps working.</summary>
+    public static void ThrowIfPreservingReferencesOf<TPayload>(JsonSerializerOptions options, Type typeToConvert)
+    {
+        if (IsPreserving(options) && CanCarryReferenceMetadata<TPayload>(options))
+        {
+            throw NotSupported(typeToConvert);
+        }
+    }
+
+    private static bool IsPreserving(JsonSerializerOptions options)
+        => options.ReferenceHandler is { } referenceHandler && !IgnoresCycles(referenceHandler);
+
+    /// <summary>Value types never get reference metadata. Neither do types with a converter of their own, such as a string, a number or a nested
+    /// Funcky monad, which checks its own payload.</summary>
+    private static bool CanCarryReferenceMetadata<TPayload>(JsonSerializerOptions options)
+#if JSON_SERIALIZER_OPTIONS_TRY_GET_TYPE_INFO
+        => !typeof(TPayload).IsValueType && options.GetTypeInfo(typeof(TPayload)).Kind is not JsonTypeInfoKind.None;
+#else
+        => !typeof(TPayload).IsValueType && typeof(TPayload) != typeof(string);
+#endif
+
+    private static NotSupportedException NotSupported(Type typeToConvert)
+        => new($"{typeToConvert} does not support JsonSerializerOptions.ReferenceHandler: its content is serialized separately from the enclosing value, so references could not be preserved across it.");
+
     // ReferenceHandler.IgnoreCycles only skips cycles and writes no metadata. It is new in System.Text.Json 6.0;
-    // the netstandard assets compile against 5.0 and reject every reference handler.
+    // the netstandard assets compile against 5.0 and treat every reference handler as preserving.
 #if NET6_0_OR_GREATER
     private static bool IgnoresCycles(ReferenceHandler referenceHandler) => ReferenceEquals(referenceHandler, ReferenceHandler.IgnoreCycles);
 #else

@@ -34,6 +34,8 @@ public sealed class EitherJsonConverter<TLeft, TRight> : JsonConverter<Either<TL
 
     public override Either<TLeft, TRight> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
+        JsonReferences.ThrowIfPreservingReferencesOf<TLeft>(options, typeToConvert);
+        JsonReferences.ThrowIfPreservingReferencesOf<TRight>(options, typeToConvert);
         var name = JsonCase.ReadCaseName(ref reader, typeToConvert);
         var either = JsonCase.Is(name, LeftName, options)
             ? Either<TLeft, TRight>.Left(JsonPayload<TLeft>.Read(ref reader, typeToConvert, options))
@@ -46,6 +48,8 @@ public sealed class EitherJsonConverter<TLeft, TRight> : JsonConverter<Either<TL
 
     public override void Write(Utf8JsonWriter writer, Either<TLeft, TRight> value, JsonSerializerOptions options)
     {
+        JsonReferences.ThrowIfPreservingReferencesOf<TLeft>(options, typeof(Either<TLeft, TRight>));
+        JsonReferences.ThrowIfPreservingReferencesOf<TRight>(options, typeof(Either<TLeft, TRight>));
         writer.WriteStartObject();
         value.Switch(
             left: WriteValue<TLeft>(LeftName, writer, options),

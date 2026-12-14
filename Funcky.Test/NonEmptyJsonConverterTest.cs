@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Funcky.Test.Monads;
+using Funcky.Test.TestUtilities;
 
 namespace Funcky.Test;
 
@@ -97,36 +98,10 @@ public sealed class NonEmptyJsonConverterTest
     }
 #endif
 
-    // A writer over the stream: every JsonSerializer.Serialize call on it flushes the stream when it ends.
     private static int CountFlushes(NonEmpty<int> values)
-    {
-        using var stream = new FlushCountingStream();
-        using (var writer = new Utf8JsonWriter(stream))
-        {
-            JsonSerializer.Serialize(writer, values, Options);
-        }
-
-        return stream.Flushes;
-    }
+        => StreamFlushes.Count(writer => JsonSerializer.Serialize(writer, values, Options));
 
     private sealed record Guest(string Name);
-
-    private sealed class FlushCountingStream : MemoryStream
-    {
-        public int Flushes { get; private set; }
-
-        public override void Flush()
-        {
-            Flushes++;
-            base.Flush();
-        }
-
-        public override Task FlushAsync(CancellationToken cancellationToken)
-        {
-            Flushes++;
-            return base.FlushAsync(cancellationToken);
-        }
-    }
 
     private sealed record Party(string Host, NonEmpty<string> Guests);
 }

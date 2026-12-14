@@ -343,6 +343,12 @@ Because `Some(None)` and `None` both write `null`, an `Option<Option<T>>` does n
 [`Either`](./either.md#serializing-to-json) and [`Result`](./result.md#serializing-to-json) use an object with one
 property instead.
 
+The payload is written by a converter call of its own, so `ReferenceHandler.Preserve` cannot keep track of references
+across it. Since Funcky 4.1.0 the converters of `Option`, `Result` and `Either` throw a `NotSupportedException` for a
+payload that would carry reference metadata (an object or a collection) instead of writing `$id` values that clash with
+the enclosing document. Payloads such as numbers, strings and structs, and `ReferenceHandler.IgnoreCycles` (on .NET 8
+and newer), keep working.
+
 ### 8. `TryGetValue`, only where the language forces you
 
 There is one escape hatch, `TryGetValue(out var value)`, and the built-in analyzer [λ0001](./analyzer-rules/λ0001.md)

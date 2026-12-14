@@ -4,6 +4,15 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased: Funcky 4.1.0
 
+* Fix: the JSON converters of `Option`, `Result` and `Either` no longer flush a stream-backed `Utf8JsonWriter` once per
+  payload; a list of a hundred options written through a writer over a stream now flushes it as often as a single one. The
+  payload is written by its converter directly, or by the serializer when the options set a `NumberHandling`, which the
+  built-in number converters only apply there.
+* Breaking (fix): with `ReferenceHandler.Preserve`, the converters of `Option`, `Result` and `Either` throw a
+  `NotSupportedException` for a payload that would carry reference metadata (an object or a collection). They used to write
+  `$id` values that repeated ids of the enclosing document, which cannot be read back. Payloads such as numbers, strings
+  and structs keep working, as does `ReferenceHandler.IgnoreCycles` on .NET 8 and newer; the netstandard assets treat
+  every reference handler as preserving. See [serializing an Option](https://polyadic.github.io/funcky/book/option.html#serializing-to-json).
 * New: JSON support for `Validation<TError, TValid>` (`{"Valid":…}` or `{"Invalid":[…]}`, the `Either` shape with an array of
   errors) and `NonEmpty<T>` (a JSON array; an empty one is rejected). On .NET 11 both carry their converter; on older
   frameworks register `ValidationJsonConverter` and `NonEmptyJsonConverter`, or the closed generic converters in a source
