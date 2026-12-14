@@ -16,6 +16,8 @@ internal static class JsonTestOptions
         options.Converters.Add(new OptionJsonConverter());
         options.Converters.Add(new EitherJsonConverter());
         options.Converters.Add(new ResultJsonConverter());
+        options.Converters.Add(new ValidationJsonConverter());
+        options.Converters.Add(new NonEmptyJsonConverter());
 #endif
         return options;
     }

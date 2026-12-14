@@ -17,6 +17,9 @@ namespace Funcky.Monads;
 /// <typeparam name="TError">The type of a single error.</typeparam>
 /// <typeparam name="TValid">The type of the valid value.</typeparam>
 [NonDefaultable]
+#if JSON_CONVERTER_OPEN_GENERIC
+[System.Text.Json.Serialization.JsonConverter(typeof(ValidationJsonConverter<,>))]
+#endif
 public readonly partial struct Validation<TError, TValid> : IEquatable<Validation<TError, TValid>>
     where TError : notnull
     where TValid : notnull

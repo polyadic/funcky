@@ -82,3 +82,18 @@ as dictionary keys, and lets tests compare them with `Assert.Equal`.
 
 On .NET 8 and newer, `NonEmpty<T>` is a [semigroup](./semigroups-and-monoids.md): `first.Combine(second)`
 concatenates two sequences, and `Fold()` combines a `NonEmpty` of semigroup values without needing an empty value.
+
+## Serializing to JSON
+
+A non-empty sequence is a JSON array. System.Text.Json already writes it as one, because it is an `IReadOnlyList<T>`;
+reading it back needs the converter, which rejects an empty array with a `JsonException`. On .NET 11 nothing has to be
+registered; on older frameworks register `NonEmptyJsonConverter` (or `NonEmptyJsonConverter<T>` in a source generated
+context), as described for [Option](./option.md#serializing-to-json).
+
+```cs
+JsonSerializer.Serialize(NonEmpty.Create(1, 2, 3));            // [1,2,3]
+JsonSerializer.Deserialize<NonEmpty<int>>("[]");               // throws JsonException
+```
+
+Like any other reference type, a JSON `null` reads as a `null` reference, so a `NonEmpty<T>?` property can be absent;
+`JsonSerializerOptions.RespectNullableAnnotations` rejects it where the type says it cannot be.

@@ -4,6 +4,10 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased: Funcky 4.1.0
 
+* New: JSON support for `Validation<TError, TValid>` (`{"Valid":…}` or `{"Invalid":[…]}`, the `Either` shape with an array of
+  errors) and `NonEmpty<T>` (a JSON array; an empty one is rejected). On .NET 11 both carry their converter; on older
+  frameworks register `ValidationJsonConverter` and `NonEmptyJsonConverter`, or the closed generic converters in a source
+  generated context, like the converters of `Option`, `Result` and `Either`.
 * New: conversions between `Option`, `Result` and `Either`, so code no longer writes the `Match` by hand.
   `Option<T>.ToResult(exception)` and `ToResult(() => exception)` turn `None` into an error, like `ToEither` does for
   `Either`. `Result<T>.OkOrNone()` and `ErrorOrNone()` keep one side, like `LeftOrNone`/`RightOrNone` on `Either`.

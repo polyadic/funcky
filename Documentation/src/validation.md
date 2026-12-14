@@ -108,6 +108,22 @@ return Validate(request).Match(
     valid: reservation => Results.Created($"/reservations/{reservation.Id}", reservation));
 ```
 
+## Serializing to JSON
+
+System.Text.Json writes a validation as an object with one property named after the case; the errors are an array. On
+.NET 11 nothing has to be registered; on older frameworks register `ValidationJsonConverter` as described for
+[Option](./option.md#serializing-to-json).
+
+```cs
+JsonSerializer.Serialize(Validation<string, int>.Valid(42));                                  // {"Valid":42}
+JsonSerializer.Serialize(Validation<string, int>.Invalid(NonEmpty.Create("sold out", "late"))); // {"Invalid":["sold out","late"]}
+```
+
+This is the shape of the [Either](./either.md#serializing-to-json) format with an array on the invalid side. The property
+names follow the options' `PropertyNamingPolicy` and honour `PropertyNameCaseInsensitive`. Anything other than an object
+with exactly one of the two properties, and an empty error array, throws a `JsonException`. With a source generated
+context, list the error type and the valid type in it; below .NET 11 also add `ValidationJsonConverter<TError, TValid>`.
+
 ## `Either` or `Validation`?
 
 Use `Validation` where the user should learn about every problem at once: input from forms, requests, configuration

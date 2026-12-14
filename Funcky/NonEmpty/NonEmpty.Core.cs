@@ -16,6 +16,9 @@ namespace Funcky;
 /// <para>Two instances are equal when they have equal elements in the same order.</para>
 /// </remarks>
 /// <typeparam name="T">The type of the elements.</typeparam>
+#if JSON_CONVERTER_OPEN_GENERIC
+[System.Text.Json.Serialization.JsonConverter(typeof(NonEmptyJsonConverter<>))]
+#endif
 public sealed partial class NonEmpty<T> : IReadOnlyList<T>, IEquatable<NonEmpty<T>>
     where T : notnull
 {
