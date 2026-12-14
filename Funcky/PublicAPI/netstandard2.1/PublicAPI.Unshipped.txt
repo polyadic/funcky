@@ -38,7 +38,8 @@ static Funcky.NonEmpty<T>.operator !=(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<
 static Funcky.NonEmpty<T>.operator ==(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<T>? right) -> bool
 Funcky.Extensions.EnumerableExtensions.extension<TError, TSource>(System.Collections.Generic.IEnumerable<Funcky.Monads.Validation<TError, TSource>>!)
 Funcky.Extensions.EnumerableExtensions.extension<TError, TSource>(System.Collections.Generic.IEnumerable<Funcky.Monads.Validation<TError, TSource>>!).Sequence() -> Funcky.Monads.Validation<TError, System.Collections.Generic.IReadOnlyList<TSource>!>
-Funcky.Monads.Either<TLeft, TRight>.ToValidation() -> Funcky.Monads.Validation<TLeft, TRight>
+Funcky.Monads.EitherExtensions.extension<TLeft, TRight>(Funcky.Monads.Either<TLeft, TRight>).ToValidation() -> Funcky.Monads.Validation<TLeft, TRight>
+static Funcky.Monads.EitherExtensions.ToValidation<TLeft, TRight>(this Funcky.Monads.Either<TLeft, TRight> either) -> Funcky.Monads.Validation<TLeft, TRight>
 Funcky.Monads.Invalid<TError>
 Funcky.Monads.Invalid<TError>.Deconstruct(out Funcky.NonEmpty<TError>! errors) -> void
 Funcky.Monads.Invalid<TError>.Equals(Funcky.Monads.Invalid<TError> other) -> bool
@@ -75,7 +76,10 @@ Funcky.Monads.Validation<TError, TValid>.ToEither() -> Funcky.Monads.Either<Func
 Funcky.Monads.Validation<TError, TValid>.ValidOrNone() -> Funcky.Monads.Option<TValid>
 Funcky.Monads.Validation<TError, TValid>.Validation() -> void
 Funcky.Monads.Validation<TError, TValid>.Zip<TOther, TResult>(Funcky.Monads.Validation<TError, TOther> other, System.Func<TValid, TOther, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
-Funcky.Monads.Validation<TError, TValid>.Zip<TOther>(Funcky.Monads.Validation<TError, TOther> other) -> Funcky.Monads.Validation<TError, (TValid First, TOther Second)>
+Funcky.Monads.ValidationExtensions
+Funcky.Monads.ValidationExtensions.extension<TError, TValid>(Funcky.Monads.Validation<TError, TValid>)
+Funcky.Monads.ValidationExtensions.extension<TError, TValid>(Funcky.Monads.Validation<TError, TValid>).Zip<TOther>(Funcky.Monads.Validation<TError, TOther> other) -> Funcky.Monads.Validation<TError, (TValid First, TOther Second)>
+static Funcky.Monads.ValidationExtensions.Zip<TError, TValid, TOther>(this Funcky.Monads.Validation<TError, TValid> validation, Funcky.Monads.Validation<TError, TOther> other) -> Funcky.Monads.Validation<TError, (TValid First, TOther Second)>
 Funcky.Monads.Validation<TError>
 override Funcky.Monads.Invalid<TError>.Equals(object? obj) -> bool
 override Funcky.Monads.Invalid<TError>.GetHashCode() -> int

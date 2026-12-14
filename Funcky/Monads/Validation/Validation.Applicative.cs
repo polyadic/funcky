@@ -23,13 +23,6 @@ public readonly partial struct Validation<TError, TValid>
             ? next(valid)
             : Validation<TError, TResult>.Invalid(errors);
 
-    /// <summary>Combines this validation with an independent one. The result is valid when both are; otherwise it has the errors of
-    /// both, this validation's first.</summary>
-    [Pure]
-    public Validation<TError, (TValid First, TOther Second)> Zip<TOther>(Validation<TError, TOther> other)
-        where TOther : notnull
-        => Zip(other, static (valid, otherValid) => (valid, otherValid));
-
     /// <summary>Combines this validation with an independent one and projects both valid values. The result is valid when both are;
     /// otherwise it has the errors of both, this validation's first, and <paramref name="resultSelector"/> is not called.</summary>
     [Pure]
