@@ -1,6 +1,6 @@
 namespace Funcky;
 
-public readonly struct Unit : IEquatable<Unit>, IComparable<Unit>, IComparable
+public readonly partial struct Unit : IEquatable<Unit>, IComparable<Unit>, IComparable
 {
     [Pure]
     public static Unit Value => default;
