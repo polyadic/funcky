@@ -39,11 +39,16 @@ public sealed class DisposableOwnershipSuppressor : DiagnosticSuppressor
         "Funcky.Monads.Option`1", "Funcky.Monads.Some`1",
         "Funcky.Monads.Result`1", "Funcky.Monads.Ok`1",
         "Funcky.Monads.Either`2", "Funcky.Monads.Left`1", "Funcky.Monads.Right`1",
-        "Funcky.Monads.Validation`2", "Funcky.Monads.Valid`1",
+        "Funcky.Monads.Validation`2", "Funcky.Monads.Valid`1", "Funcky.Monads.Invalid`1",
     ];
 
     private static readonly ImmutableArray<string> MonadTypeNames =
         ["Funcky.Monads.Option`1", "Funcky.Monads.Result`1", "Funcky.Monads.Either`2", "Funcky.Monads.Validation`2"];
+
+    /// <summary>The factories that wrap their argument: <c>Option.Some</c>, <c>Result.Ok</c>, <c>Either.Right</c>, <c>Validation.Invalid</c>, …
+    /// Any other Funcky method that returns a monad may only read its argument (<c>stream.ReadByteOrNone()</c>) or keep it only sometimes
+    /// (the fallback of <c>option.ToEither(left)</c>).</summary>
+    private static readonly ImmutableHashSet<string> WrappingFactoryNames = ImmutableHashSet.Create("Some", "Return", "Ok", "Left", "Right", "Valid", "Invalid");
 
     public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions
         => [DisposeObjectsBeforeLosingScope, DoNotIgnoreCreated, DisposeCreated, ReturnTypeShouldIndicateDisposal, DoNotDisposeInjected];
@@ -74,32 +79,36 @@ public sealed class DisposableOwnershipSuppressor : DiagnosticSuppressor
         {
             "IDISP001" => operation switch
             {
-                // IDISP001 marks the whole declaration (Option<FileStream> stream = File.OpenRead(path)), sometimes only the declarator.
+                // IDISP001 marks the whole declaration (Option<FileStream> stream = File.OpenRead(path)), sometimes only the declarator,
+                // or the assignment (stream = File.OpenRead(path)). The value itself must be wrapped, not only the local be a monad.
                 IVariableDeclarationGroupOperation or IVariableDeclarationOperation or IVariableDeclaratorOperation
-                    => operation.DescendantsAndSelf().OfType<IVariableDeclaratorOperation>().All(declarator => IsOneOf(declarator.Symbol.Type, carrierTypes)),
+                    => operation.DescendantsAndSelf().OfType<IVariableDeclaratorOperation>().ToList() is { Count: > 0 } declarators
+                        && declarators.All(declarator => IsOneOf(declarator.Symbol.Type, carrierTypes) && Initializer(declarator) is { } value && IsWrapping(value, carrierTypes)),
+                IExpressionStatementOperation { Operation: ISimpleAssignmentOperation assignment } => IsWrappingAssignment(assignment, carrierTypes),
+                ISimpleAssignmentOperation assignment => IsWrappingAssignment(assignment, carrierTypes),
                 _ => FlowsIntoCarrier(operation, carrierTypes),
             },
             "IDISP007" => IsHandedOutByMatch(operation, monadTypes),
             _ => FlowsIntoCarrier(operation, carrierTypes),
         };
 
-    /// <summary>Follows the value through parentheses and reference conversions (<c>FileStream</c> to <c>Stream</c>) to a Funcky
-    /// factory that wraps it, a case type constructor, or a user-defined conversion to a monad (<c>return stream;</c> in a method that returns an option).</summary>
+    /// <summary>Follows the value upwards through parentheses and value-preserving conversions (<c>FileStream</c> to <c>Stream</c>)
+    /// to a wrapping factory, a case type constructor, or a conversion operator of a monad (<c>return stream;</c> in a method that returns an option).</summary>
     private static bool FlowsIntoCarrier(IOperation operation, ImmutableArray<INamedTypeSymbol> carrierTypes)
     {
         for (var current = operation; current.Parent is { } parent; current = parent)
         {
             switch (parent)
             {
-                case IConversionOperation conversion when IsOneOf(conversion.Type, carrierTypes):
-                    return true;
-                case IConversionOperation or IParenthesizedOperation:
+                case IConversionOperation { OperatorMethod: { } conversionOperator } conversion:
+                    return IsCarrierConversion(conversion, conversionOperator, carrierTypes);
+                case IConversionOperation conversion when IsValuePreserving(conversion):
+                case IParenthesizedOperation:
                     continue;
-                case IArgumentOperation { Parent: IInvocationOperation invocation }:
-                    return IsOneOf(invocation.TargetMethod.ReturnType, carrierTypes)
-                        && SymbolEqualityComparer.Default.Equals(invocation.TargetMethod.ContainingAssembly, carrierTypes[0].ContainingAssembly);
-                case IArgumentOperation { Parent: IObjectCreationOperation creation }:
-                    return IsOneOf(creation.Type, carrierTypes);
+                case IArgumentOperation { Parent: IInvocationOperation invocation } argument:
+                    return IsWrappingFactory(invocation.TargetMethod, argument.Parameter, carrierTypes);
+                case IArgumentOperation { Parent: IObjectCreationOperation creation } argument:
+                    return IsOneOf(creation.Type, carrierTypes) && IsPayloadParameter(argument.Parameter);
                 default:
                     return false;
             }
@@ -108,13 +117,51 @@ public sealed class DisposableOwnershipSuppressor : DiagnosticSuppressor
         return false;
     }
 
-    /// <summary>A parameter of a lambda that is passed to <c>Match</c> or <c>Switch</c> of a Funcky monad.</summary>
+    /// <summary>The same rules looking downwards from a value: is it produced by wrapping something?</summary>
+    private static bool IsWrapping(IOperation value, ImmutableArray<INamedTypeSymbol> carrierTypes)
+        => value switch
+        {
+            IConversionOperation { OperatorMethod: { } conversionOperator } conversion => IsCarrierConversion(conversion, conversionOperator, carrierTypes),
+            IConversionOperation conversion when IsValuePreserving(conversion) => IsWrapping(conversion.Operand, carrierTypes),
+            IParenthesizedOperation { Operand: var operand } => IsWrapping(operand, carrierTypes),
+            IInvocationOperation invocation => invocation.Arguments.Any(argument => IsWrappingFactory(invocation.TargetMethod, argument.Parameter, carrierTypes)),
+            IObjectCreationOperation creation => IsOneOf(creation.Type, carrierTypes),
+            _ => false,
+        };
+
+    private static bool IsWrappingAssignment(ISimpleAssignmentOperation assignment, ImmutableArray<INamedTypeSymbol> carrierTypes)
+        => IsOneOf(assignment.Target.Type, carrierTypes) && IsWrapping(assignment.Value, carrierTypes);
+
+    private static IOperation? Initializer(IVariableDeclaratorOperation declarator)
+        => declarator.Initializer?.Value ?? (declarator.Parent as IVariableDeclarationOperation)?.Initializer?.Value;
+
+    /// <summary>A user-defined conversion only counts when the monad declares it (<c>Option&lt;T&gt;</c> from <c>T</c>): a conversion
+    /// that the disposable itself declares may return anything, even <c>None</c>, and drop the disposable.</summary>
+    private static bool IsCarrierConversion(IConversionOperation conversion, IMethodSymbol conversionOperator, ImmutableArray<INamedTypeSymbol> carrierTypes)
+        => IsOneOf(conversion.Type, carrierTypes) && IsOneOf(conversionOperator.ContainingType, carrierTypes);
+
+    private static bool IsValuePreserving(IConversionOperation conversion)
+        => conversion.Conversion is { IsUserDefined: false } and ({ IsIdentity: true } or { IsReference: true, IsImplicit: true });
+
+    private static bool IsWrappingFactory(IMethodSymbol method, IParameterSymbol? parameter, ImmutableArray<INamedTypeSymbol> carrierTypes)
+        => WrappingFactoryNames.Contains(method.Name)
+            && IsOneOf(method.ReturnType, carrierTypes)
+            && SymbolEqualityComparer.Default.Equals(method.ContainingAssembly, carrierTypes[0].ContainingAssembly)
+            && IsPayloadParameter(parameter);
+
+    /// <summary>The parameter takes the payload: its declared type is a type parameter (<c>T value</c>), not a stream to read or a <c>NonEmpty</c>.</summary>
+    private static bool IsPayloadParameter(IParameterSymbol? parameter)
+        => parameter?.OriginalDefinition.Type is ITypeParameterSymbol;
+
+    /// <summary>A parameter of a lambda that is passed to <c>Match</c> or <c>Switch</c> of a Funcky monad as the handler of a case.
+    /// The eager <c>Match(TResult none, …)</c> overload does not count: a lambda passed as its <c>TResult</c> is a value, not a handler.</summary>
     private static bool IsHandedOutByMatch(IOperation operation, ImmutableArray<INamedTypeSymbol> monadTypes)
         => operation is IParameterReferenceOperation { Parameter.ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.AnonymousFunction } lambda } reference
             && FindLambda(reference, lambda) is { } lambdaOperation
-            && SkipDelegateCreation(lambdaOperation).Parent is IArgumentOperation { Parent: IInvocationOperation invocation }
+            && SkipDelegateCreation(lambdaOperation).Parent is IArgumentOperation { Parent: IInvocationOperation invocation } argument
             && invocation.TargetMethod.Name is "Match" or "Switch"
-            && IsOneOf(invocation.TargetMethod.ContainingType, monadTypes);
+            && IsOneOf(invocation.TargetMethod.ContainingType, monadTypes)
+            && argument.Parameter?.OriginalDefinition.Type is INamedTypeSymbol { TypeKind: TypeKind.Delegate };
 
     private static IAnonymousFunctionOperation? FindLambda(IOperation operation, IMethodSymbol lambda)
     {

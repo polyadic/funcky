@@ -34,6 +34,8 @@ public sealed class DisposableOwnershipSuppressorTest
     [InlineData("IDISP001", "public static void M(string path) { Option<FileStream> option = File.OpenRead(path); option.Switch(none: () => { }, some: stream => stream.Dispose()); }")]
     [InlineData("IDISP007", "public static long M(Option<FileStream> option) => option.Match(none: () => 0L, some: stream => { using (stream) { return stream.Length; } });")]
     [InlineData("IDISP007", "public static void M(Result<FileStream> result) => result.Switch(error: _ => { }, ok: stream => { using var owned = stream; owned.ReadByte(); });")]
+    [InlineData("IDISP004", "public static Validation<FileStream, int> M(string path) => Validation.Invalid(File.OpenRead(path));")]
+    [InlineData("IDISP001", "public static void M(string path) { Option<FileStream> option; option = File.OpenRead(path); option.Switch(none: () => { }, some: stream => stream.Dispose()); }")]
     public async Task SuppressesTheDiagnosticWhenADisposableIsHandedToOrTakenOutOfAMonad(string diagnosticId, string member)
     {
         var diagnostics = await GetDiagnosticsAsync(member, diagnosticId);
@@ -50,6 +52,11 @@ public sealed class DisposableOwnershipSuppressorTest
     [InlineData("CA2000", "public static Option<int> M(string path) => Option.Some(File.OpenRead(path).ReadByte());")]
     [InlineData("CA2000", "public static Box<FileStream> M(string path) => Box<FileStream>.Wrap(File.OpenRead(path));")]
     [InlineData("IDISP007", "public static long M(Box<FileStream> box) => box.Match(stream => { using (stream) { return stream.Length; } });")]
+    [InlineData("IDISP001", "public static void M() { Option<int> option = new ConvertsToNone(); }")]
+    [InlineData("IDISP004", "public static Option<int> M() => Option.Some<int>(new ConvertsToNumber());")]
+    [InlineData("IDISP004", "public static Option<byte> M(string path) => File.OpenRead(path).ReadByteOrNone();")]
+    [InlineData("IDISP004", "public static Either<FileStream, int> M(string path) => Option.Some(1).ToEither(File.OpenRead(path));")]
+    [InlineData("IDISP007", "public static Action<FileStream> M(Option<int> option) => option.Match<Action<FileStream>>(none: stream => { using (stream) { } }, some: _ => _ => { });")]
     public async Task KeepsTheDiagnosticOutsideTheseOwnershipTransfers(string diagnosticId, string member)
     {
         var diagnostics = await GetDiagnosticsAsync(member, diagnosticId);
@@ -65,11 +72,26 @@ public sealed class DisposableOwnershipSuppressorTest
               using System;
               using System.IO;
               using System.Threading.Tasks;
+              using Funcky.Extensions;
               using Funcky.Monads;
 
               public static class Test
               {
                   {{member}}
+              }
+
+              public sealed class ConvertsToNone : IDisposable
+              {
+                  public void Dispose() { }
+
+                  public static implicit operator Option<int>(ConvertsToNone value) => Option<int>.None;
+              }
+
+              public sealed class ConvertsToNumber : IDisposable
+              {
+                  public void Dispose() { }
+
+                  public static implicit operator int(ConvertsToNumber value) => 0;
               }
 
               public readonly struct Box<T>(T value)
