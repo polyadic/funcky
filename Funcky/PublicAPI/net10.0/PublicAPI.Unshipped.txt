@@ -1,6 +1,13 @@
 #nullable enable
 Funcky.Extensions.AsyncEnumerableExtensions.extension<TSource>(System.Collections.Generic.IAsyncEnumerable<TSource>!).ToNonEmptyOrNoneAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>>
 Funcky.Extensions.EnumerableExtensions.extension<TSource>(System.Collections.Generic.IEnumerable<TSource>!).ToNonEmptyOrNone() -> Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>
+Funcky.Monads.EitherExtensions.extension<TException, TRight>(Funcky.Monads.Either<TException!, TRight>)
+Funcky.Monads.EitherExtensions.extension<TException, TRight>(Funcky.Monads.Either<TException!, TRight>).ToResult() -> Funcky.Monads.Result<TRight>
+Funcky.Monads.Option<TItem>.ToResult(System.Exception! error) -> Funcky.Monads.Result<TItem>
+Funcky.Monads.Option<TItem>.ToResult(System.Func<System.Exception!>! error) -> Funcky.Monads.Result<TItem>
+Funcky.Monads.Result<TValidResult>.ErrorOrNone() -> Funcky.Monads.Option<System.Exception!>
+Funcky.Monads.Result<TValidResult>.OkOrNone() -> Funcky.Monads.Option<TValidResult>
+Funcky.Monads.Result<TValidResult>.ToEither() -> Funcky.Monads.Either<System.Exception!, TValidResult>
 Funcky.NonEmpty
 Funcky.NonEmpty<T>
 Funcky.NonEmpty<T>.Aggregate(System.Func<T, T, T>! func) -> T
@@ -26,6 +33,7 @@ override Funcky.NonEmpty<T>.Equals(object? obj) -> bool
 override Funcky.NonEmpty<T>.GetHashCode() -> int
 static Funcky.Extensions.AsyncEnumerableExtensions.ToNonEmptyOrNoneAsync<TSource>(this System.Collections.Generic.IAsyncEnumerable<TSource>! source, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>>
 static Funcky.Extensions.EnumerableExtensions.ToNonEmptyOrNone<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>
+static Funcky.Monads.EitherExtensions.ToResult<TException, TRight>(this Funcky.Monads.Either<TException!, TRight> either) -> Funcky.Monads.Result<TRight>
 static Funcky.NonEmpty.Create<T>(T head, System.Collections.Generic.IEnumerable<T>! tail) -> Funcky.NonEmpty<T>!
 static Funcky.NonEmpty.Create<T>(T head, params T[]! tail) -> Funcky.NonEmpty<T>!
 static Funcky.NonEmpty<T>.operator !=(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<T>? right) -> bool
