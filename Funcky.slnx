@@ -30,6 +30,7 @@
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
     <File Path="changelog.md" />
+    <File Path="CONTRIBUTING.md" />
     <File Path="README.md" />
     <File Path="SupportPolicy.md" />
   </Folder>
