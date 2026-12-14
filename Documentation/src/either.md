@@ -149,6 +149,7 @@ it gets a warning, so the new case cannot be forgotten.
 | a missing value, and the reason does not matter | [`Option<T>`](./option.md) |
 | an exception: unexpected, from I/O or the base class library, possibly rethrown at the boundary | [`Result<T>`](./result.md) |
 | an expected outcome that is part of your domain and that the caller handles | `Either<TError, T>` |
+| several independent checks whose errors should all be reported, such as the fields of a form | [`Validation<TError, T>`](./validation.md) (since Funcky 4.1.0) |
 
 An exception in a `Result<T>` keeps its stack trace and can be rethrown with `GetOrThrow`. An error in an
 `Either<TError, T>` is a plain value: it has no stack trace, costs nothing to create, and the caller can handle every
@@ -161,8 +162,9 @@ way once the left side is an exception (all since Funcky 4.1.0, see the
 [table of conversions](./result.md#converting-between-option-result-and-either)).
 
 Like every monad, `Either` stops at the first error: in a chain of `SelectMany` or `from` clauses, the first `Left`
-skips the rest. To report the errors of many independent operations, run them all and split the outcomes with
-[`Partition`](#partition).
+skips the rest. To report the errors of independent checks, combine them as a [`Validation`](./validation.md) with
+`Zip`, which collects every error; `either.ToValidation()` and `validation.ToEither()` convert at the boundary. For a
+sequence of eithers whose left and right values you both need, split it with [`Partition`](#partition).
 
 ## Operations specific to `Either<L, R>`
 

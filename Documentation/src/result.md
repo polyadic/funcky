@@ -186,8 +186,8 @@ Result<Order> order = PlaceOrder(customerId, productId, quantity)
 
 ## Converting between `Option`, `Result` and `Either`
 
-When code that returns an option, a result or an either meets code that expects one of the others, convert instead of
-writing the `Match` by hand. The conversions marked 4.1.0 are new in Funcky 4.1.0:
+When code that returns an option, a result, an either or a [validation](./validation.md) meets code that expects one
+of the others, convert instead of writing the `Match` by hand. The conversions marked 4.1.0 are new in Funcky 4.1.0:
 
 | From | To | Conversion | Since |
 |---|---|---|---|
@@ -198,6 +198,10 @@ writing the `Match` by hand. The conversions marked 4.1.0 are new in Funcky 4.1.
 | `Result<T>` | `Either<Exception, T>` | `result.ToEither()` | 4.1.0 |
 | `Either<L, R>` | `Option<L>` / `Option<R>` | `either.LeftOrNone()` / `either.RightOrNone()` | |
 | `Either<TException, R>` | `Result<R>` | `either.ToResult()`, for a left side that is an exception | 4.1.0 |
+| `Option<T>` | `Validation<TError, T>` | `option.ToValidation(error)` or `option.ToValidation(() => error)` | 4.1.0 |
+| `Either<L, R>` | `Validation<L, R>` | `either.ToValidation()`, the left value becomes the only error | 4.1.0 |
+| `Validation<TError, T>` | `Either<NonEmpty<TError>, T>` | `validation.ToEither()` | 4.1.0 |
+| `Validation<TError, T>` | `Option<T>` / `Option<NonEmpty<TError>>` | `validation.ValidOrNone()` / `validation.ErrorsOrNone()` | 4.1.0 |
 
 ```cs
 Result<Customer> customer = customers.GetValueOrNone(customerId)
