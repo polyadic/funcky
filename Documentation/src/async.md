@@ -269,4 +269,15 @@ type from the overload. The plain receiver only has the `Task` selector: next to
 
 These are binds of the monad *inside* the task, not a monad for `Task<T>` itself: there is no `Select` on a plain
 `Task<T>`, since `await` already composes tasks. Exceptions are not caught. A faulted task throws when the query is
-awaited, as any `await` would; wrap the call in [`Result.TryAsync`](./result.md) if an exception should become a value.
+awaited, as any `await` would. To turn an exception into a value, wrap the query in
+[`Result.TryAsync`](./result.md), which takes a `Func<Task<T>>`:
+
+```cs
+Result<Option<Customer>> customer = await Result.TryAsync(() =>
+    from id in FindCustomerIdAsync(email)
+    from loaded in LoadCustomerAsync(id)
+    select loaded);
+```
+
+A query over `ValueTask` needs an async lambda, `Result.TryAsync(async () => await query)`, or `.AsTask()`. A query
+that is itself over `Result` gives a `Result<Result<T>>`, which `Flatten()` turns into one result after awaiting.
