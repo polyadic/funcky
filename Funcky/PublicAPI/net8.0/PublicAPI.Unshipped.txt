@@ -144,3 +144,4 @@ Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetry
 static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random) -> Funcky.RetryPolicies.IRetryPolicy!
 static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random, double ratio) -> Funcky.RetryPolicies.IRetryPolicy!
 static Funcky.RetryPolicies.RetryPolicyExtensions.WithMaxDelay(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.TimeSpan maxDelay) -> Funcky.RetryPolicies.IRetryPolicy!
+Funcky.Monads.IValidation

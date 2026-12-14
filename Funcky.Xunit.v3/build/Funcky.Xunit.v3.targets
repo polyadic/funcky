@@ -8,5 +8,6 @@
 		<AssemblyAttribute Include="Funcky.Xunit.RegisterOptionSerializerAttribute" />
 		<AssemblyAttribute Include="Funcky.Xunit.RegisterUnitSerializerAttribute" />
 		<AssemblyAttribute Include="Funcky.Xunit.RegisterEitherSerializerAttribute" />
+		<AssemblyAttribute Include="Funcky.Xunit.RegisterValidationSerializerAttribute" />
 	</ItemGroup>
 </Project>

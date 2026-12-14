@@ -17,7 +17,7 @@ namespace Funcky.Monads;
 /// <typeparam name="TError">The type of a single error.</typeparam>
 /// <typeparam name="TValid">The type of the valid value.</typeparam>
 [NonDefaultable]
-public readonly partial struct Validation<TError, TValid> : IEquatable<Validation<TError, TValid>>
+public readonly partial struct Validation<TError, TValid> : IEquatable<Validation<TError, TValid>>, IValidation
     where TError : notnull
     where TValid : notnull
 {
@@ -120,6 +120,10 @@ public readonly partial struct Validation<TError, TValid> : IEquatable<Validatio
             State.Invalid => $"Invalid({string.Join(", ", _errors!)})",
             _ => "Uninitialized",
         };
+
+    void IValidation.InternalImplementationOnly()
+    {
+    }
 
     [Pure]
     [UseWithArgumentNames]

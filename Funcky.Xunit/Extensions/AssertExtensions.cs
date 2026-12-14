@@ -309,7 +309,125 @@ public static class AssertExtensions
                 throw exception;
             }
         }
+
+        /// <summary>Asserts that the given <paramref name="validation"/> is valid and contains the given <paramref name="expectedValid"/>.</summary>
+        /// <exception cref="XunitException">Thrown when <paramref name="validation"/> is invalid; the message lists its errors.</exception>
+        #if STACK_TRACE_HIDDEN_SUPPORTED
+        [System.Diagnostics.StackTraceHidden]
+        #endif
+        [SuppressMessage("Microsoft.Usage", "CA2200", Justification = "Stack trace erasure intentional.")]
+        [SuppressMessage("ReSharper", "PossibleIntendedRethrow", Justification = "Stack trace erasure intentional.")]
+        public static void Valid<TError, TValid>(TValid expectedValid, Validation<TError, TValid> validation)
+            where TError : notnull
+            where TValid : notnull
+        {
+            try
+            {
+                validation.Switch(
+                    invalid: errors => throw FunctionalAssertException.ForMismatchedValues(
+                        expected: $"Valid({Format(expectedValid)})",
+                        actual: FormatInvalid(errors)),
+                    valid: valid => EqualOrThrow(
+                        expected: expectedValid,
+                        actual: valid,
+                        () => throw FunctionalAssertException.ForMismatchedValues(
+                            expected: $"Valid({Format(expectedValid)})",
+                            actual: $"Valid({Format(valid)})")));
+            }
+            catch (XunitException exception)
+            {
+                throw exception;
+            }
+        }
+
+        /// <summary>Asserts that the given <paramref name="validation"/> is valid.</summary>
+        /// <exception cref="XunitException">Thrown when <paramref name="validation"/> is invalid; the message lists its errors.</exception>
+        /// <returns>Returns the valid value in <paramref name="validation"/>.</returns>
+        [AssertMethodHasOverloadWithExpectedValue]
+        #if STACK_TRACE_HIDDEN_SUPPORTED
+        [System.Diagnostics.StackTraceHidden]
+        #endif
+        [SuppressMessage("Microsoft.Usage", "CA2200", Justification = "Stack trace erasure intentional.")]
+        [SuppressMessage("ReSharper", "PossibleIntendedRethrow", Justification = "Stack trace erasure intentional.")]
+        public static TValid Valid<TError, TValid>(Validation<TError, TValid> validation)
+            where TError : notnull
+            where TValid : notnull
+        {
+            try
+            {
+                return validation.GetOrElse(
+                    static errors => throw FunctionalAssertException.ForMismatchedValues(
+                        expected: "Valid(...)",
+                        actual: FormatInvalid(errors)));
+            }
+            catch (XunitException exception)
+            {
+                throw exception;
+            }
+        }
+
+        /// <summary>Asserts that the given <paramref name="validation"/> is invalid with exactly the given <paramref name="expectedErrors"/>, in this order.</summary>
+        /// <exception cref="XunitException">Thrown when <paramref name="validation"/> is valid or has other errors.</exception>
+        #if STACK_TRACE_HIDDEN_SUPPORTED
+        [System.Diagnostics.StackTraceHidden]
+        #endif
+        [SuppressMessage("Microsoft.Usage", "CA2200", Justification = "Stack trace erasure intentional.")]
+        [SuppressMessage("ReSharper", "PossibleIntendedRethrow", Justification = "Stack trace erasure intentional.")]
+        public static void Invalid<TError, TValid>(IEnumerable<TError> expectedErrors, Validation<TError, TValid> validation)
+            where TError : notnull
+            where TValid : notnull
+        {
+            var expected = expectedErrors.ToList();
+
+            try
+            {
+                validation.Switch(
+                    valid: valid => throw FunctionalAssertException.ForMismatchedValues(
+                        expected: FormatInvalid(expected),
+                        actual: $"Valid({Format(valid)})"),
+                    invalid: errors => EqualOrThrow<IEnumerable<TError>>(
+                        expected: expected,
+                        actual: errors,
+                        () => throw FunctionalAssertException.ForMismatchedValues(
+                            expected: FormatInvalid(expected),
+                            actual: FormatInvalid(errors))));
+            }
+            catch (XunitException exception)
+            {
+                throw exception;
+            }
+        }
+
+        /// <summary>Asserts that the given <paramref name="validation"/> is invalid.</summary>
+        /// <exception cref="XunitException">Thrown when <paramref name="validation"/> is valid.</exception>
+        /// <returns>Returns the errors in <paramref name="validation"/>.</returns>
+        [AssertMethodHasOverloadWithExpectedValue]
+        #if STACK_TRACE_HIDDEN_SUPPORTED
+        [System.Diagnostics.StackTraceHidden]
+        #endif
+        [SuppressMessage("Microsoft.Usage", "CA2200", Justification = "Stack trace erasure intentional.")]
+        [SuppressMessage("ReSharper", "PossibleIntendedRethrow", Justification = "Stack trace erasure intentional.")]
+        public static NonEmpty<TError> Invalid<TError, TValid>(Validation<TError, TValid> validation)
+            where TError : notnull
+            where TValid : notnull
+        {
+            try
+            {
+                return validation.Match(
+                    invalid: Identity,
+                    valid: static valid => throw FunctionalAssertException.ForMismatchedValues(
+                        expected: "Invalid(...)",
+                        actual: $"Valid({Format(valid)})"));
+            }
+            catch (XunitException exception)
+            {
+                throw exception;
+            }
+        }
     }
+
+    private static string FormatInvalid<TError>(IEnumerable<TError> errors)
+        => $"Invalid({string.Join(", ", errors.Select(error => Format(error)))})";
 
     private static void EqualOrThrow<T>(T expected, T actual, Action @throw)
     {

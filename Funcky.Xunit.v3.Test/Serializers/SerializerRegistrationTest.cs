@@ -7,6 +7,7 @@ public sealed class SerializerRegistrationTest
     [Theory]
     [InlineData(typeof(RegisterOptionSerializerAttribute))]
     [InlineData(typeof(RegisterEitherSerializerAttribute))]
+    [InlineData(typeof(RegisterValidationSerializerAttribute))]
     [InlineData(typeof(RegisterUnitSerializerAttribute))]
     public void TheBuildTargetsRegisterTheSerializer(Type attributeType)
         => Assert.True(Attribute.IsDefined(typeof(SerializerRegistrationTest).Assembly, attributeType));
