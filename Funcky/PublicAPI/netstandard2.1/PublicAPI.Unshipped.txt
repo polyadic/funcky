@@ -117,3 +117,12 @@ static Funcky.Monads.Validation<TError, TValid>.implicit operator Funcky.Monads.
 static Funcky.Monads.Validation<TError, TValid>.operator !=(Funcky.Monads.Validation<TError, TValid> left, Funcky.Monads.Validation<TError, TValid> right) -> bool
 static Funcky.Monads.Validation<TError, TValid>.operator ==(Funcky.Monads.Validation<TError, TValid> left, Funcky.Monads.Validation<TError, TValid> right) -> bool
 static Funcky.Monads.Validation<TError>.Return<TValid>(TValid valid) -> Funcky.Monads.Validation<TError, TValid>
+Funcky.RetryPolicies.ExponentialBackOffRetryPolicy.ExponentialBackOffRetryPolicy(int maxRetries, System.TimeSpan firstDelay, double factor) -> void
+Funcky.RetryPolicies.RetryPolicyExtensions
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!)
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithJitter(System.Random! random) -> Funcky.RetryPolicies.IRetryPolicy!
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithJitter(System.Random! random, double ratio) -> Funcky.RetryPolicies.IRetryPolicy!
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithMaxDelay(System.TimeSpan maxDelay) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random, double ratio) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.RetryPolicies.RetryPolicyExtensions.WithMaxDelay(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.TimeSpan maxDelay) -> Funcky.RetryPolicies.IRetryPolicy!
