@@ -4,6 +4,15 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased: Funcky 4.1.0
 
+* New: conversions between `Option`, `Result` and `Either`, so code no longer writes the `Match` by hand.
+  `Option<T>.ToResult(exception)` and `ToResult(() => exception)` turn `None` into an error, like `ToEither` does for
+  `Either`. `Result<T>.OkOrNone()` and `ErrorOrNone()` keep one side, like `LeftOrNone`/`RightOrNone` on `Either`.
+  `Result<T>.ToEither()` returns an `Either<Exception, T>`, and `Either<TException, T>.ToResult()` goes back for a left
+  side that is an exception. Like `Result<T>.Error`, `ToResult` sets the stack trace of an exception that was never
+  thrown. The [result chapter](https://polyadic.github.io/funcky/book/result.html#converting-between-option-result-and-either)
+  lists every conversion.
+* Documentation: the Either chapter explains `Either<TError, T>` as the result with a typed error (Funcky has no
+  `Result<T, TError>`) and when to pick `Option`, `Result` or `Either`.
 * New: `ExponentialBackOffRetryPolicy` takes the factor by which the delay grows, e.g. `factor: 2` for doubling; the
   existing constructor keeps 1.5. `retryPolicy.WithMaxDelay(maxDelay)` caps the delays of any retry policy, and
   `retryPolicy.WithJitter(random)` spreads them randomly over ±20 % (or a given ratio), so that clients that failed

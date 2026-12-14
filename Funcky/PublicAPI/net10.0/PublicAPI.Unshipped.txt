@@ -1,10 +1,18 @@
 #nullable enable
+Funcky.Monads.EitherExtensions.extension<TException, TRight>(Funcky.Monads.Either<TException!, TRight>)
+Funcky.Monads.EitherExtensions.extension<TException, TRight>(Funcky.Monads.Either<TException!, TRight>).ToResult() -> Funcky.Monads.Result<TRight>
+Funcky.Monads.Option<TItem>.ToResult(System.Exception! error) -> Funcky.Monads.Result<TItem>
+Funcky.Monads.Option<TItem>.ToResult(System.Func<System.Exception!>! error) -> Funcky.Monads.Result<TItem>
+Funcky.Monads.Result<TValidResult>.ErrorOrNone() -> Funcky.Monads.Option<System.Exception!>
+Funcky.Monads.Result<TValidResult>.OkOrNone() -> Funcky.Monads.Option<TValidResult>
+Funcky.Monads.Result<TValidResult>.ToEither() -> Funcky.Monads.Either<System.Exception!, TValidResult>
 Funcky.RetryPolicies.ExponentialBackOffRetryPolicy.ExponentialBackOffRetryPolicy(int maxRetries, System.TimeSpan firstDelay, double factor) -> void
 Funcky.RetryPolicies.RetryPolicyExtensions
 Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!)
 Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithJitter(System.Random! random) -> Funcky.RetryPolicies.IRetryPolicy!
 Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithJitter(System.Random! random, double ratio) -> Funcky.RetryPolicies.IRetryPolicy!
 Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithMaxDelay(System.TimeSpan maxDelay) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.Monads.EitherExtensions.ToResult<TException, TRight>(this Funcky.Monads.Either<TException!, TRight> either) -> Funcky.Monads.Result<TRight>
 static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random) -> Funcky.RetryPolicies.IRetryPolicy!
 static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random, double ratio) -> Funcky.RetryPolicies.IRetryPolicy!
 static Funcky.RetryPolicies.RetryPolicyExtensions.WithMaxDelay(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.TimeSpan maxDelay) -> Funcky.RetryPolicies.IRetryPolicy!
