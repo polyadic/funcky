@@ -61,4 +61,23 @@ public static partial class OptionExtensions
             none: toLeft.Compose(left),
             some: Either<TLeft, TRight>.Right);
     }
+
+    /// <summary>Converts the option to a validation: <c>Some(value)</c> is valid, <c>None</c> is invalid with <paramref name="error"/>.</summary>
+    [Pure]
+    public static Validation<TError, TValid> ToValidation<TError, TValid>(this Option<TValid> option, TError error)
+        where TError : notnull
+        where TValid : notnull
+        => option.Match(
+            none: Validation<TError, TValid>.Invalid(error),
+            some: Validation<TError, TValid>.Valid);
+
+    /// <summary>Converts the option to a validation: <c>Some(value)</c> is valid, <c>None</c> is invalid with the error that <paramref name="error"/> creates.</summary>
+    /// <remarks><paramref name="error"/> is only called when the option is empty.</remarks>
+    [Pure]
+    public static Validation<TError, TValid> ToValidation<TError, TValid>(this Option<TValid> option, Func<TError> error)
+        where TError : notnull
+        where TValid : notnull
+        => option.Match(
+            none: () => Validation<TError, TValid>.Invalid(error()),
+            some: Validation<TError, TValid>.Valid);
 }

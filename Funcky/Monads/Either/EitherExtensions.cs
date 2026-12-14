@@ -30,6 +30,15 @@ public static partial class EitherExtensions
             => either.Match(
                 left: static _ => Option<TRight>.None,
                 right: Option.Some);
+
+        /// <summary>Converts the either to a validation: the right value is valid, the left value becomes its only error.</summary>
+        /// <remarks>This is an extension and not a member of <see cref="Either{TLeft, TRight}"/> on purpose: <see cref="Validation{TError, TValid}.ToEither"/>
+        /// returns an <c>Either&lt;NonEmpty&lt;TError&gt;, TValid&gt;</c>, so a member in both directions is an endless generic expansion for Native AOT.</remarks>
+        [Pure]
+        public Validation<TLeft, TRight> ToValidation()
+            => either.Match(
+                left: Validation<TLeft, TRight>.Invalid,
+                right: Validation<TLeft, TRight>.Valid);
     }
 
     extension<TException, TRight>(Either<TException, TRight> either)
