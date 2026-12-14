@@ -30,7 +30,7 @@ public abstract class Trampoline<T>
                 return done.Value;
             }
 
-            current = current.Step() ?? throw new InvalidOperationException("A step of the trampoline returned null instead of a trampoline.");
+            current = Checked(current.Step());
         }
     }
 
@@ -45,7 +45,9 @@ public abstract class Trampoline<T>
     }
 
     /// <summary>Continues the computation with the next one, which needs its result. Like <see cref="Trampoline.Call{T}"/> this is
-    /// stack-safe, also for recursion that is not a tail call, such as <c>from a in Fib(n - 1) from b in Fib(n - 2) select a + b</c>.</summary>
+    /// stack-safe, also for recursion that is not a tail call, such as
+    /// <c>from a in Trampoline.Call(() => Fib(n - 1)) from b in Trampoline.Call(() => Fib(n - 2)) select a + b</c>. The recursive calls go into
+    /// <see cref="Trampoline.Call{T}"/>: <c>from a in Fib(n - 1)</c> would evaluate the recursion before the trampoline runs.</summary>
     [Pure]
     public Trampoline<TResult> SelectMany<TResult>(Func<T, Trampoline<TResult>> selector)
         where TResult : notnull
@@ -61,7 +63,7 @@ public abstract class Trampoline<T>
         ArgumentValidator.NotNull(selector);
         ArgumentValidator.NotNull(resultSelector);
 
-        return SelectMany(value => selector(value).Select(selected => resultSelector(value, selected)));
+        return SelectMany(value => Checked(selector(value)).Select(selected => resultSelector(value, selected)));
     }
 
     internal static Trampoline<T> CreateDone(T value) => new DoneStep(value);
@@ -76,6 +78,12 @@ public abstract class Trampoline<T>
     private protected abstract Trampoline<TResult> StepBind<TResult>(Func<T, Trampoline<TResult>> continuation)
         where TResult : notnull;
 
+    /// <summary>Rejects a step that user code returned as <see langword="null"/>. Every place that takes a step from user code checks it, so a
+    /// null step fails with this exception also inside a composition, where it would otherwise surface as a <see cref="NullReferenceException"/> later.</summary>
+    private static TStep Checked<TStep>(TStep? step)
+        where TStep : class
+        => step ?? throw new InvalidOperationException("A step of the trampoline returned null instead of a trampoline.");
+
     private sealed class DoneStep(T value) : Trampoline<T>
     {
         public T Value { get; } = value;
@@ -83,15 +91,15 @@ public abstract class Trampoline<T>
         private protected override Trampoline<T> Step() => this;
 
         private protected override Trampoline<TResult> StepBind<TResult>(Func<T, Trampoline<TResult>> continuation)
-            => continuation(Value);
+            => Checked(continuation(Value));
     }
 
     private sealed class CallStep(Func<Trampoline<T>> next) : Trampoline<T>
     {
-        private protected override Trampoline<T> Step() => next();
+        private protected override Trampoline<T> Step() => Checked(next());
 
         private protected override Trampoline<TResult> StepBind<TResult>(Func<T, Trampoline<TResult>> continuation)
-            => new Trampoline<TResult>.BindStep<T>(next(), continuation);
+            => new Trampoline<TResult>.BindStep<T>(Checked(next()), continuation);
     }
 
     private sealed class BindStep<TSource>(Trampoline<TSource> source, Func<TSource, Trampoline<T>> selector) : Trampoline<T>
@@ -100,7 +108,7 @@ public abstract class Trampoline<T>
         private protected override Trampoline<T> Step() => source.StepBind(selector);
 
         private protected override Trampoline<TResult> StepBind<TResult>(Func<T, Trampoline<TResult>> continuation)
-            => new Trampoline<TResult>.BindStep<TSource>(source, value => new Trampoline<TResult>.BindStep<T>(selector(value), continuation));
+            => new Trampoline<TResult>.BindStep<TSource>(source, value => new Trampoline<TResult>.BindStep<T>(Checked(selector(value)), continuation));
     }
 }
 

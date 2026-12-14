@@ -101,6 +101,11 @@ public sealed class TrampolineTest
         Assert.Throws<ArgumentNullException>(() => Trampoline.Done(1).Select<int>(null!));
         Assert.Throws<ArgumentNullException>(() => Trampoline.Done(1).SelectMany<int>(null!));
         Assert.Throws<InvalidOperationException>(() => Trampoline.Call<int>(() => null!).Run());
+        Assert.Throws<InvalidOperationException>(() => Trampoline.Call<int>(() => null!).Select(x => x + 1).Run());
+        Assert.Throws<InvalidOperationException>(() => Trampoline.Done(1).SelectMany<int>(_ => null!).Select(x => x + 1).Run());
+        Assert.Throws<InvalidOperationException>(() => Trampoline.Done(1).SelectMany<int>(_ => null!).SelectMany(Trampoline.Done).Run());
+        Assert.Throws<InvalidOperationException>(() => Trampoline.Done(1).SelectMany<int, int>(_ => null!, (a, b) => a + b).Run());
+        Assert.Throws<InvalidOperationException>(() => Trampoline.Call(() => Trampoline.Done(1)).SelectMany<int>(_ => null!).Select(x => x + 1).Run());
     }
 
     [FunckyProperty]
