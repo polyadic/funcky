@@ -27,9 +27,22 @@ internal sealed class ValidationSerializer : IXunitSerializer
 
     public bool IsSerializable(Type type, object? value, [NotNullWhen(false)] out string? failureReason)
     {
-        failureReason = string.Empty;
-        return GetErrorAndValidType(type) is [var (errorType, validType)]
-            && (bool)GenericIsSerializable.MakeGenericMethod(errorType, validType).Invoke(null, [errorType, validType, value])!;
+        if (GetErrorAndValidType(type) is not [var (errorType, validType)])
+        {
+            failureReason = $"{type} is not a Validation<TError, TValid>";
+            return false;
+        }
+
+        if ((bool)GenericIsSerializable.MakeGenericMethod(errorType, validType).Invoke(null, [errorType, validType, value])!)
+        {
+            failureReason = null;
+            return true;
+        }
+
+        failureReason = value is null
+            ? $"The value is not a {type}"
+            : $"The content of the {type} is not serializable";
+        return false;
     }
 
     public string Serialize(object value)
@@ -64,8 +77,9 @@ internal sealed class ValidationSerializer : IXunitSerializer
         where TError : notnull
         where TValid : notnull
     {
-        var validation = (Validation<TError, TValid>)(value ?? throw new InvalidOperationException("Validation cannot be null"));
-        return validation.Match(
+        // null (and any other value that is not a validation) is not serializable, like the other serializers report it.
+        return value is Validation<TError, TValid> validation
+            && validation.Match(
             invalid: errors => SerializationHelper.Instance.IsSerializable(errors.ToArray(), errorType.MakeArrayType()),
             valid: valid => SerializationHelper.Instance.IsSerializable(valid, validType));
     }

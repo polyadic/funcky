@@ -33,6 +33,27 @@ public sealed class ValidationSerializerTest
         Assert.False(Serializer.IsSerializable(typeof(Validation<NonSerializable, int>), Validation<NonSerializable, int>.Invalid(new NonSerializable()), out _));
     }
 
+    [Fact]
+    public void ANullValueIsNotSerializableAndGivesAReason()
+    {
+        Assert.False(Serializer.IsSerializable(typeof(Validation<string, int>), null, out var reason));
+        Assert.NotEmpty(reason);
+    }
+
+    [Fact]
+    public void AnotherTypeIsNotSerializableAndGivesAReason()
+    {
+        Assert.False(Serializer.IsSerializable(typeof(Either<string, int>), Either<string, int>.Right(1), out var reason));
+        Assert.NotEmpty(reason);
+    }
+
+    [Fact]
+    public void NonSerializableContentGivesAReason()
+    {
+        Assert.False(Serializer.IsSerializable(typeof(Validation<int, NonSerializable>), Validation<int, NonSerializable>.Valid(new NonSerializable()), out var reason));
+        Assert.NotEmpty(reason);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("X:1")]
