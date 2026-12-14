@@ -123,6 +123,7 @@ This is the shape of the [Either](./either.md#serializing-to-json) format with a
 names follow the options' `PropertyNamingPolicy` and honour `PropertyNameCaseInsensitive`. Anything other than an object
 with exactly one of the two properties, and an empty error array, throws a `JsonException`. With a source generated
 context, list the error type and the valid type in it; below .NET 11 also add `ValidationJsonConverter<TError, TValid>`.
+`ReferenceHandler.Preserve` is not supported, as for [NonEmpty](./non-empty.md#serializing-to-json).
 
 ## `Either` or `Validation`?
 

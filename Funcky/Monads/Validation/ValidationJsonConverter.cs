@@ -36,6 +36,7 @@ public sealed class ValidationJsonConverter<TError, TValid> : JsonConverter<Vali
 
     public override Validation<TError, TValid> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
+        JsonReferences.ThrowIfPreserving(options, typeToConvert);
         var name = JsonCase.ReadCaseName(ref reader, typeToConvert);
         var validation = JsonCase.Is(name, ValidName, options)
             ? Validation<TError, TValid>.Valid(JsonPayload<TValid>.Read(ref reader, typeToConvert, options))
@@ -48,12 +49,13 @@ public sealed class ValidationJsonConverter<TError, TValid> : JsonConverter<Vali
 
     public override void Write(Utf8JsonWriter writer, Validation<TError, TValid> value, JsonSerializerOptions options)
     {
+        JsonReferences.ThrowIfPreserving(options, typeof(Validation<TError, TValid>));
         writer.WriteStartObject();
         value.Switch(
             invalid: errors =>
             {
                 writer.WritePropertyName(JsonCase.Name(InvalidName, options));
-                JsonNonEmpty<TError>.Write(writer, errors, options);
+                JsonNonEmpty<TError>.Write(writer, errors, typeof(Validation<TError, TValid>), options);
             },
             valid: valid =>
             {

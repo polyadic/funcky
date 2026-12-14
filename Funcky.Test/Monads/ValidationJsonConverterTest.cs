@@ -82,6 +82,22 @@ public sealed class ValidationJsonConverterTest
         Assert.Equal(Validation<string, int>.Invalid("too large"), JsonSerializer.Deserialize<Validation<string, int>>("""{"Invalid":["too large"]}""", options));
     }
 
+    [Fact]
+    public void TheOptionsNumberHandlingAppliesToTheErrors()
+    {
+        var options = JsonTestOptions.WithConverters(new JsonSerializerOptions { NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.WriteAsString });
+        Assert.Equal("""{"Invalid":["1","2"]}""", JsonSerializer.Serialize(Validation<int, string>.Invalid(NonEmpty.Create(1, 2)), options));
+    }
+
+    [Fact]
+    public void PreservingReferencesIsRejected()
+    {
+        var options = JsonTestOptions.WithConverters(new JsonSerializerOptions { ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.Preserve });
+
+        Assert.Throws<NotSupportedException>(() => JsonSerializer.Serialize(Validation<string, FieldError>.Valid(new FieldError("Quantity", "ok")), options));
+        Assert.Throws<NotSupportedException>(() => JsonSerializer.Deserialize<Validation<string, int>>("""{"Valid":5}""", options));
+    }
+
     private sealed record FieldError(string Field, string Message);
 
     private sealed record OrderCheck(string Id, Validation<string, int> Result);

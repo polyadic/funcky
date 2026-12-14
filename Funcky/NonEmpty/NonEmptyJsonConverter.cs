@@ -32,5 +32,5 @@ public sealed class NonEmptyJsonConverter<T> : JsonConverter<NonEmpty<T>>
         => JsonNonEmpty<T>.Read(ref reader, typeToConvert, options);
 
     public override void Write(Utf8JsonWriter writer, NonEmpty<T> value, JsonSerializerOptions options)
-        => JsonNonEmpty<T>.Write(writer, value, options);
+        => JsonNonEmpty<T>.Write(writer, value, typeof(NonEmpty<T>), options);
 }

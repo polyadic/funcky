@@ -97,3 +97,9 @@ JsonSerializer.Deserialize<NonEmpty<int>>("[]");               // throws JsonExc
 
 Like any other reference type, a JSON `null` reads as a `null` reference, so a `NonEmpty<T>?` property can be absent;
 `JsonSerializerOptions.RespectNullableAnnotations` rejects it where the type says it cannot be.
+
+Because a converter handles it, System.Text.Json treats a `NonEmpty<T>` property like any other converted value, not like a
+collection, in two settings: `IgnoreReadOnlyProperties` skips a get-only `NonEmpty<T>` property (a get-only `List<T>` would be
+written), and `[JsonNumberHandling]` on a `NonEmpty<int>` property is not supported. The options-level `NumberHandling` applies
+to the elements. `ReferenceHandler.Preserve` is rejected with a `NotSupportedException`, because the elements are serialized in a
+call of their own and the references could not be preserved across it; `ReferenceHandler.IgnoreCycles` works on .NET 8 and newer.
