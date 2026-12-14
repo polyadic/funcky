@@ -61,7 +61,8 @@ public readonly partial struct Validation<TError, TValid> : IEquatable<Validatio
     public static Validation<TError, TValid> Valid(TValid valid) => new(valid);
 
     [Pure]
-    public static Validation<TError, TValid> Invalid(TError error) => new(NonEmpty.Create(error));
+    public static Validation<TError, TValid> Invalid(TError error)
+        => new(NonEmpty.Create(error ?? throw new ArgumentNullException(nameof(error))));
 
     [Pure]
     public static Validation<TError, TValid> Invalid(NonEmpty<TError> errors) => new(errors);
@@ -93,8 +94,14 @@ public readonly partial struct Validation<TError, TValid> : IEquatable<Validatio
     [Pure]
     public bool Equals(Validation<TError, TValid> other)
         => _state == other._state
-            && EqualityComparer<TValid>.Default.Equals(_valid, other._valid)
-            && Equals(_errors, other._errors);
+            && _state switch
+            {
+                // Only the field of the active state is compared: the other one holds a default value that the equality of a
+                // struct type might not expect.
+                State.Valid => EqualityComparer<TValid>.Default.Equals(_valid, other._valid),
+                State.Invalid => _errors!.Equals(other._errors),
+                _ => true,
+            };
 
     [Pure]
     public override int GetHashCode()
@@ -163,7 +170,7 @@ public static partial class Validation
     [Pure]
     public static Invalid<TError> Invalid<TError>(TError error)
         where TError : notnull
-        => new(NonEmpty.Create(error));
+        => new(NonEmpty.Create(error ?? throw new ArgumentNullException(nameof(error))));
 
     /// <summary>Creates the invalid case with the given errors, which converts to a validation with any valid type.</summary>
     [Pure]

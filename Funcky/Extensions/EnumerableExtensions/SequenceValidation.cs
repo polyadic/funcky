@@ -16,9 +16,29 @@ public static partial class EnumerableExtensions
             var values = ImmutableArray.CreateBuilder<TSource>();
             var errors = ImmutableArray.CreateBuilder<TError>();
 
+            // Once an element is invalid, no valid value can be returned: drop the ones collected so far and ignore later ones,
+            // so that a long sequence does not keep all of them alive just to collect the remaining errors.
+            var addValue = (TSource value) =>
+            {
+                if (errors.Count == 0)
+                {
+                    values.Add(value);
+                }
+            };
+            var addErrors = (NonEmpty<TError> newErrors) =>
+            {
+                if (values.Capacity > 0)
+                {
+                    values.Clear();
+                    values.Capacity = 0;
+                }
+
+                errors.AddRange(newErrors);
+            };
+
             foreach (var validation in source)
             {
-                validation.Switch(invalid: errors.AddRange, valid: values.Add);
+                validation.Switch(invalid: addErrors, valid: addValue);
             }
 
             return errors.Count == 0

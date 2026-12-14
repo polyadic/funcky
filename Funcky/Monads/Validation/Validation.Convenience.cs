@@ -16,7 +16,7 @@ public readonly partial struct Validation<TError, TValid>
         where TResult : notnull
         => TryGetValue(out var valid, out var errors)
             ? Validation<TResult, TValid>.Valid(valid)
-            : Validation<TResult, TValid>.Invalid(errors.Select(selector));
+            : Validation<TResult, TValid>.Invalid(errors.Select(error => selector(error) ?? throw new InvalidOperationException($"The {nameof(selector)} of {nameof(SelectErrors)} returned null.")));
 
     /// <summary>Returns the valid value, or <paramref name="fallback"/> when the validation is invalid.</summary>
     /// <remarks>Careful! This overload discards the errors.</remarks>
@@ -57,22 +57,27 @@ public readonly partial struct Validation<TError, TValid>
     /// <summary>Performs a side effect when the validation is valid and returns the validation again.</summary>
     public Validation<TError, TValid> Inspect(Action<TValid> inspector)
     {
-        if (TryGetValue(out var valid, out _))
+        // A copy, because the inspector could reassign the variable on which this method was called.
+        var self = this;
+
+        if (self.TryGetValue(out var valid, out _))
         {
             inspector(valid);
         }
 
-        return this;
+        return self;
     }
 
     /// <summary>Performs a side effect when the validation is invalid and returns the validation again.</summary>
     public Validation<TError, TValid> InspectErrors(Action<NonEmpty<TError>> inspector)
     {
-        if (!TryGetValue(out _, out var errors))
+        var self = this;
+
+        if (!self.TryGetValue(out _, out var errors))
         {
             inspector(errors);
         }
 
-        return this;
+        return self;
     }
 }

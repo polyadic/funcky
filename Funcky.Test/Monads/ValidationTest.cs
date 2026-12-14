@@ -178,6 +178,43 @@ public sealed class ValidationTest
             Validation<int, string>.Invalid(NonEmpty.Create(1, 2)),
             Validation<string, string>.Invalid(NonEmpty.Create("a", "bb")).SelectErrors(error => error.Length));
 
+    [Fact]
+    public void SelectErrorsRejectsANullError()
+        => Assert.Throws<InvalidOperationException>(() => Validation<string, int>.Invalid("a").SelectErrors(_ => (string)null!));
+
+    [Fact]
+    public void ANullErrorIsRejected()
+    {
+        Assert.Throws<ArgumentNullException>(() => Validation<string, int>.Invalid((string)null!));
+        Assert.Throws<ArgumentNullException>(() => Validation.Invalid((string)null!));
+    }
+
+    [Fact]
+    [SuppressMessage("Funcky", "λ1009:Do not use default to instantiate this type", Justification = "Intentionally creating an invalid instance.")]
+    public void EqualityOnlyComparesTheActiveCase()
+    {
+        // The equality of NeedsInitialization throws for its default value, which an invalid validation holds as its unused valid value.
+        Assert.Equal(Validation<string, NeedsInitialization>.Invalid("a"), Validation<string, NeedsInitialization>.Invalid("a"));
+        Assert.Equal(default(Validation<string, NeedsInitialization>), default);
+        Assert.Equal(Validation<string, NeedsInitialization>.Valid(new("x")), Validation<string, NeedsInitialization>.Valid(new("x")));
+    }
+
+    [Fact]
+    public void InspectReturnsTheInspectedValidationEvenWhenTheInspectorReassignsIt()
+    {
+        var validation = Validation<string, int>.Valid(1);
+        Assert.Equal(Validation<string, int>.Valid(1), validation.Inspect(_ => validation = Validation<string, int>.Valid(2)));
+
+        var invalid = Validation<string, int>.Invalid("a");
+        Assert.Equal(Validation<string, int>.Invalid("a"), invalid.InspectErrors(_ => invalid = Validation<string, int>.Invalid("b")));
+    }
+
+    [Fact]
+    public void SequenceIgnoresValidValuesAfterAnError()
+        => Assert.Equal(
+            Validation<string, IReadOnlyList<int>>.Invalid(NonEmpty.Create("a", "b")),
+            new[] { Valid(1), Invalid<int>("a"), Valid(2), Invalid<int>("b"), Valid(3) }.Sequence());
+
     [FunckyProperty]
     public Property SelectWithIdentityChangesNothing(Validation<string, int> validation)
         => CheckAssert.Equal(validation, validation.Select(Identity));
@@ -225,4 +262,16 @@ public sealed class ValidationTest
     private static Validation<string, T> Invalid<T>(string error)
         where T : notnull
         => Validation<string, T>.Invalid(error);
+
+    private readonly struct NeedsInitialization(string value) : IEquatable<NeedsInitialization>
+    {
+        private readonly string _value = value;
+
+        public bool Equals(NeedsInitialization other)
+            => _value.Equals(other._value, StringComparison.Ordinal);
+
+        public override bool Equals(object? obj) => obj is NeedsInitialization other && Equals(other);
+
+        public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(_value);
+    }
 }
