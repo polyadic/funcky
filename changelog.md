@@ -4,6 +4,11 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased: Funcky 4.1.0
 
+* New: the built-in analyzers suppress the false positives of CA2000 and
+  [IDisposableAnalyzers](https://github.com/DotNetAnalyzers/IDisposableAnalyzers) (`IDISP001`, `IDISP004`, `IDISP005`,
+  `IDISP007`) when a disposable is handed to an `Option`, `Result`, `Either` or `Validation`, e.g.
+  `Option.Some(File.OpenRead(path))`, or disposed with `using` in its `Match`/`Switch`. See
+  [suppressions](https://polyadic.github.io/funcky/analyzer-rules/analyzer-rules.html#suppressions).
 * New: conversions between `Option`, `Result` and `Either`, so code no longer writes the `Match` by hand.
   `Option<T>.ToResult(exception)` and `ToResult(() => exception)` turn `None` into an error, like `ToEither` does for
   `Either`. `Result<T>.OkOrNone()` and `ErrorOrNone()` keep one side, like `LeftOrNone`/`RightOrNone` on `Either`.
