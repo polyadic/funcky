@@ -43,4 +43,28 @@
     <Left>lib/netstandard2.1/Funcky.dll</Left>
     <Right>lib/net8.0/Funcky.dll</Right>
   </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Funcky.Monads.OptionExtensions.&lt;G&gt;$6BE26651D8A29AA798132E3635E0BAD8`1.ToNullable(Funcky.RequireClass{`0})</Target>
+    <Left>lib/netstandard2.1/Funcky.dll</Left>
+    <Right>lib/net8.0/Funcky.dll</Right>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0021</DiagnosticId>
+    <Target>T:Funcky.Monads.OptionExtensions.&lt;G&gt;$6BE26651D8A29AA798132E3635E0BAD8`1.&lt;M&gt;$2DFA7CED45E7C82AA88CF5A6FE9A1300``0:class</Target>
+    <Left>lib/netstandard2.1/Funcky.dll</Left>
+    <Right>lib/net8.0/Funcky.dll</Right>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0021</DiagnosticId>
+    <Target>T:Funcky.Monads.OptionExtensions.&lt;G&gt;$6BE26651D8A29AA798132E3635E0BAD8`1.&lt;M&gt;$2DFA7CED45E7C82AA88CF5A6FE9A1300``0:notnull</Target>
+    <Left>lib/netstandard2.1/Funcky.dll</Left>
+    <Right>lib/net8.0/Funcky.dll</Right>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0021</DiagnosticId>
+    <Target>T:Funcky.Monads.OptionExtensions.&lt;G&gt;$6BE26651D8A29AA798132E3635E0BAD8`1.&lt;M&gt;$2DFA7CED45E7C82AA88CF5A6FE9A1300``0:T:Funcky.ISemigroup{`0}</Target>
+    <Left>lib/netstandard2.1/Funcky.dll</Left>
+    <Right>lib/net8.0/Funcky.dll</Right>
+  </Suppression>
 </Suppressions>
