@@ -36,6 +36,7 @@
         <Compile Include="..\Funcky.Test\FunctionalClass\RetryWithExceptionAsyncTest.cs" LinkBase="FunctionalClass" />
         <Compile Include="..\Funcky.Test\Monads\OptionAsyncExtensions\*.cs" LinkBase="Monads\OptionAsyncExtensions" />
         <Compile Include="..\Funcky.Test\Monads\OptionAwaiterTest.cs" LinkBase="Monads" />
+        <Compile Include="..\Funcky.Test\Monads\TaskBinds\*.cs" LinkBase="Monads\TaskBinds" />
         <Compile Include="..\Funcky.Test\TestUtilities\AssertIsCancellationRequestedAsyncSequence.cs" LinkBase="TestUtilities" />
         <Compile Include="..\Funcky.Test\TestUtilities\AsyncAssert.cs" LinkBase="TestUtilities" />
         <Compile Include="..\Funcky.Test\TestUtilities\AsyncEnumerateOnce.cs" LinkBase="TestUtilities" />
