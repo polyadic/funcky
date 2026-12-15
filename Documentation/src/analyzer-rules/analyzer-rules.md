@@ -71,6 +71,7 @@ do not report either way.
 | [λ1016](./λ1016.md) | Warning | Pass the fallback value directly |
 | [λ1017](./λ1017.md) | Warning | Prefer the named function over the lambda |
 | [λ1018](./λ1018.md) | Warning | Prefer `Flatten` over `SelectMany` with the identity function |
+| [λ1019](./λ1019.md) | Warning | A monad holding a disposable is discarded |
 | [λ1101](./λ1101.md) | Warning | Assert can be simplified |
 | [λ1201](./λ1201.md) | Warning | Prefer the static `ParseOrNone` member on the parsed type |
 

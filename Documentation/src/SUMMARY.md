@@ -69,6 +69,7 @@
   * [λ1016](./analyzer-rules/λ1016.md)
   * [λ1017](./analyzer-rules/λ1017.md)
   * [λ1018](./analyzer-rules/λ1018.md)
+  * [λ1019](./analyzer-rules/λ1019.md)
   * [λ1101](./analyzer-rules/λ1101.md)
   * [λ1201](./analyzer-rules/λ1201.md)
 
