@@ -10,11 +10,18 @@ public sealed class ApplyGenerator : IIncrementalGenerator
     private const int MaxParameterCount = 4;
     private const string ResultTypeParameter = "TResult";
 
+    // Funcky.Async references this generator assembly too (for MonadGenerator), so Apply is only generated in Funcky itself.
     public void Initialize(IncrementalGeneratorInitializationContext context)
-    {
-        context.RegisterPostInitializationOutput(static context => context.AddSource("FuncExtensions.Apply.g.cs", GenerateApplyExtensions()));
-        context.RegisterPostInitializationOutput(static context => context.AddSource("Functional.Apply.g.cs", GenerateApplyFunctions()));
-    }
+        => context.RegisterSourceOutput(
+            context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName == "Funcky"),
+            static (context, isFunckyAssembly) =>
+            {
+                if (isFunckyAssembly)
+                {
+                    context.AddSource("FuncExtensions.Apply.g.cs", GenerateApplyExtensions());
+                    context.AddSource("Functional.Apply.g.cs", GenerateApplyFunctions());
+                }
+            });
 
     private static string GenerateApplyExtensions()
         => $$"""

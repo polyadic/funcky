@@ -21,6 +21,20 @@ public static class TestHelper
     public static Task Verify(params SourceFile[] sources)
         => Verifier.Verify(CreateGeneratorDriver(sources));
 
+    /// <summary>Snapshot test the output of a generator whose output needs types the test compilation does not have (the generated
+    /// code is compiled by the projects that use it instead), so only the generator's own diagnostics are checked.</summary>
+    public static Task VerifyWithoutCompiling(IIncrementalGenerator generator, string source)
+    {
+        var driver = CSharpGeneratorDriver
+            .Create(generators: [generator.AsSourceGenerator()], parseOptions: ParseOptions)
+            .RunGenerators(ToCompilation(Return(new SourceFile("Source.cs", source))));
+
+        var diagnostics = driver.GetRunResult().Diagnostics;
+        return diagnostics.IsEmpty
+            ? Verifier.Verify(driver)
+            : throw new InvalidOperationException($"The generator reported diagnostics:{Environment.NewLine}{string.Join(Environment.NewLine, diagnostics)}");
+    }
+
     /// <summary>
     /// The GeneratorDriver is used to run our generator against a compilation.
     /// </summary>
