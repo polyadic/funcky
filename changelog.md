@@ -18,6 +18,10 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   instead of recursing, end with `Trampoline.Done(value)` and execute with `Run()`, which loops with a constant stack depth.
   `Select`, `SelectMany` and query syntax make recursion that is not a tail call (`fib(n - 1) + fib(n - 2)`) stack-safe
   too. See the [trampoline chapter](https://polyadic.github.io/funcky/book/trampoline.html), also for its cost.
+* New (Funcky.Xunit 3.1.0, Funcky.Xunit.v3 2.1.0): `Assert.Valid(expected, validation)` and `Assert.Valid(validation)`,
+  `Assert.Invalid([errors…], validation)` and `Assert.Invalid(validation)` for `Validation<TError, T>`; a failure lists
+  all errors. Funcky.Xunit.v3 registers a serializer for `Validation`, so it works as theory data with per-row discovery.
+  Funcky gains the marker interface `IValidation` for it, like `IOption` and `IEither`.
 * New: conversions between `Option`, `Result` and `Either`, so code no longer writes the `Match` by hand.
   `Option<T>.ToResult(exception)` and `ToResult(() => exception)` turn `None` into an error, like `ToEither` does for
   `Either`. `Result<T>.OkOrNone()` and `ErrorOrNone()` keep one side, like `LeftOrNone`/`RightOrNone` on `Either`.

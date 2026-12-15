@@ -3,7 +3,7 @@
 A test that receives an `Option<T>` has the same question as any other code: how do I get the value out?
 In production code the answer is [`Select`, `Match` and friends](./option.md#how-do-i-get-the-value-out). In a test the
 answer is an assertion, because a test *wants* to fail when the case is wrong. Funcky.Xunit provides those assertions
-for `Option<T>`, `Result<T>` and `Either<L, R>`, in the same shape as xunit's own `Assert.Single` or `Assert.IsType`:
+for `Option<T>`, `Result<T>`, `Either<L, R>` and `Validation<TError, T>`, in the same shape as xunit's own `Assert.Single` or `Assert.IsType`:
 assert the case, get the content back.
 
 ## Which package
@@ -68,6 +68,11 @@ one that takes the expected value and compares it, and one that returns the valu
 | `Result<T>`      | `Error`   |                                           | `TException Assert.Error<TException, T>(result)`      |
 | `Either<L, R>`   | `Left`    | `Assert.Left(expected, either)`           | `L Assert.Left(either)`                               |
 | `Either<L, R>`   | `Right`   | `Assert.Right(expected, either)`          | `R Assert.Right(either)`                              |
+| `Validation<E, T>` | valid | `Assert.Valid(expected, validation)`  | `T Assert.Valid(validation)`                          |
+| `Validation<E, T>` | invalid | `Assert.Invalid([errors…], validation)` | `NonEmpty<E> Assert.Invalid(validation)`        |
+
+The `Validation` assertions are new in Funcky.Xunit 3.1.0 and Funcky.Xunit.v3 2.1.0. `Assert.Invalid` compares the errors
+in order, and a failure lists all of them.
 
 ```cs
 [Fact]
@@ -193,11 +198,11 @@ Each tuple becomes one row, each component one parameter. The extension lives in
 part of Funcky.Xunit.v3: xunit 3.x `TheoryData` accepts a collection expression, `TheoryData<int> rows = [1, 2, 3];`,
 which covers the same need.
 
-### `Option`, `Either` and `Unit` as theory data (xUnit.net 3.x)
+### `Option`, `Either`, `Validation` and `Unit` as theory data (xUnit.net 3.x)
 
 xunit 3.x runs a theory with any data, but only rows it can serialize are discovered individually: each shows up
 as its own test in the runner and can be rerun on its own. A row with a value xunit cannot serialize collapses the
-whole theory into a single test case. Funcky.Xunit.v3 ships serializers for `Option<T>`, `Either<L, R>` and `Unit`,
+whole theory into a single test case. Funcky.Xunit.v3 ships serializers for `Option<T>`, `Either<L, R>`, `Validation<TError, T>` and `Unit`,
 so these types work as theory parameters without losing per-row discovery:
 
 ```cs
@@ -210,10 +215,12 @@ public static TheoryData<Option<int>> Options()
     => [Option<int>.None, Option.Some(10), Option.Some(20)];
 ```
 
-An `Option<T>` or `Either<L, R>` is serializable when its content is serializable by xunit; `None` always is.
+An `Option<T>`, `Either<L, R>` or `Validation<TError, T>` is serializable when its content is serializable by xunit
+(for an invalid validation: all of its errors); `None` always is.
 
-The serializers register themselves. The package's build targets add the three assembly attributes
-`[assembly: Funcky.Xunit.RegisterOptionSerializer]`, `[assembly: Funcky.Xunit.RegisterEitherSerializer]` and
+The serializers register themselves. The package's build targets add the assembly attributes
+`[assembly: Funcky.Xunit.RegisterOptionSerializer]`, `[assembly: Funcky.Xunit.RegisterEitherSerializer]`,
+`[assembly: Funcky.Xunit.RegisterValidationSerializer]` (since Funcky.Xunit.v3 2.1.0) and
 `[assembly: Funcky.Xunit.RegisterUnitSerializer]` to every project that has `TestProject` or `IsTestProject` set to
 `true`. xunit.v3 sets `TestProject` in every test project, with or without `Microsoft.NET.Test.Sdk`; Funcky.Xunit.v3
 2.0.0 and older only looked at `IsTestProject`, which xunit.v3 3.x and newer no longer set. For a project that has

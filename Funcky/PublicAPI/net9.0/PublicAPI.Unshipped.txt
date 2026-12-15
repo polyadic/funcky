@@ -152,3 +152,4 @@ Funcky.Monads.Trampoline<T>.SelectMany<TResult>(System.Func<T, Funcky.Monads.Tra
 Funcky.Monads.Trampoline<T>.SelectMany<TSelected, TResult>(System.Func<T, Funcky.Monads.Trampoline<TSelected>!>! selector, System.Func<T, TSelected, TResult>! resultSelector) -> Funcky.Monads.Trampoline<TResult>!
 static Funcky.Monads.Trampoline.Call<T>(System.Func<Funcky.Monads.Trampoline<T>!>! next) -> Funcky.Monads.Trampoline<T>!
 static Funcky.Monads.Trampoline.Done<T>(T value) -> Funcky.Monads.Trampoline<T>!
+Funcky.Monads.IValidation
