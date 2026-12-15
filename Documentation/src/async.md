@@ -222,3 +222,62 @@ The same conversion is available as a method, for use in a query or when the res
 does the `Select` and `Sequence` in one step. Both exist for `Task`, `ValueTask` and `IAsyncEnumerable`, and the
 `Traverse`/`Sequence` pairs for `Result` and `Either` are in `ResultAsyncExtensions` and `EitherAsyncExtensions`.
 Finally, `option.ToAsyncEnumerable()` yields the value as a one-element `IAsyncEnumerable<T>`, or nothing.
+
+## Chaining tasks of an Option, Result or Either
+
+*Since Funcky 4.1.0 (Funcky.Async 2.1.0 on frameworks older than .NET 10).*
+
+Two asynchronous lookups where the second needs the value of the first are a classic `SelectMany`. Without help, the
+types get in the way:
+
+```cs
+Task<Option<int>> FindCustomerIdAsync(string email) => ...
+Task<Option<Customer>> LoadCustomerAsync(int id) => ...
+
+Option<Customer> customer = (await (await FindCustomerIdAsync(email)).Traverse(LoadCustomerAsync)).Flatten();
+```
+
+`Select` and `SelectMany` on `Task<Option<T>>`, `Task<Result<T>>` and `Task<Either<TLeft, T>>` (and on the `ValueTask`
+twins) make the same code a query, which may mix asynchronous and synchronous steps:
+
+```cs
+Option<Customer> customer = await (
+    from id in FindCustomerIdAsync(email)
+    from validId in CheckId(id)              // a synchronous Option<int>
+    from loaded in LoadCustomerAsync(validId)
+    select loaded);
+```
+
+The query stops at the first `None`, error or left value; the following steps are not called. A query may also start
+with a plain `Option`, `Result` or `Either` and continue asynchronously, e.g. `from id in ParseId(text) from c in
+LoadCustomerAsync(id) select c`. In method syntax the same overloads read
+`FindCustomerIdAsync(email).SelectMany(LoadCustomerAsync)`.
+
+The overloads, for each of the three monads `M`:
+
+| Receiver        | `Select`                 | `SelectMany` with a selector returning                    |
+|-----------------|--------------------------|-----------------------------------------------------------|
+| `Task<M<T>>`      | `Func<T, TResult>`       | `Task<M<TResult>>` or `M<TResult>`                        |
+| `ValueTask<M<T>>` | `Func<T, TResult>`       | `ValueTask<M<TResult>>` or `M<TResult>`                   |
+| `M<T>`            | (the monad's own)        | `Task<M<TResult>>`, returning a `Task<M<TResult>>`        |
+
+Each `SelectMany` also has the overload with a result selector that query syntax needs. A `Task` receiver takes `Task`
+selectors and a `ValueTask` receiver `ValueTask` selectors; an async lambda fits either, because C# infers its task
+type from the overload. The plain receiver only has the `Task` selector: next to a `ValueTask` overload, every
+`option.SelectMany(async x => ...)` would be ambiguous. To continue a plain monad with a method that returns a
+`ValueTask`, call `.AsTask()` on its result.
+
+These are binds of the monad *inside* the task, not a monad for `Task<T>` itself: there is no `Select` on a plain
+`Task<T>`, since `await` already composes tasks. Exceptions are not caught. A faulted task throws when the query is
+awaited, as any `await` would. To turn an exception into a value, wrap the query in
+[`Result.TryAsync`](./result.md), which takes a `Func<Task<T>>`:
+
+```cs
+Result<Option<Customer>> customer = await Result.TryAsync(() =>
+    from id in FindCustomerIdAsync(email)
+    from loaded in LoadCustomerAsync(id)
+    select loaded);
+```
+
+A query over `ValueTask` needs an async lambda, `Result.TryAsync(async () => await query)`, or `.AsTask()`. A query
+that is itself over `Result` gives a `Result<Result<T>>`, which `Flatten()` turns into one result after awaiting.

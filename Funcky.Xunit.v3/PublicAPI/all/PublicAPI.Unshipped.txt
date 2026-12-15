@@ -1,1 +1,11 @@
 #nullable enable
+Funcky.Xunit.RegisterValidationSerializerAttribute
+Funcky.Xunit.RegisterValidationSerializerAttribute.RegisterValidationSerializerAttribute() -> void
+static Funcky.Extensions.AssertExtensions.Invalid<TError, TValid>(Funcky.Monads.Validation<TError, TValid> validation) -> Funcky.NonEmpty<TError>!
+static Funcky.Extensions.AssertExtensions.Invalid<TError, TValid>(System.Collections.Generic.IEnumerable<TError>! expectedErrors, Funcky.Monads.Validation<TError, TValid> validation) -> void
+static Funcky.Extensions.AssertExtensions.Valid<TError, TValid>(Funcky.Monads.Validation<TError, TValid> validation) -> TValid
+static Funcky.Extensions.AssertExtensions.Valid<TError, TValid>(TValid expectedValid, Funcky.Monads.Validation<TError, TValid> validation) -> void
+static Funcky.Extensions.AssertExtensions.extension(Xunit.Assert!).Invalid<TError, TValid>(Funcky.Monads.Validation<TError, TValid> validation) -> Funcky.NonEmpty<TError>!
+static Funcky.Extensions.AssertExtensions.extension(Xunit.Assert!).Invalid<TError, TValid>(System.Collections.Generic.IEnumerable<TError>! expectedErrors, Funcky.Monads.Validation<TError, TValid> validation) -> void
+static Funcky.Extensions.AssertExtensions.extension(Xunit.Assert!).Valid<TError, TValid>(Funcky.Monads.Validation<TError, TValid> validation) -> TValid
+static Funcky.Extensions.AssertExtensions.extension(Xunit.Assert!).Valid<TError, TValid>(TValid expectedValid, Funcky.Monads.Validation<TError, TValid> validation) -> void

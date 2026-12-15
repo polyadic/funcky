@@ -42,6 +42,9 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="1.1.4" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing" Version="1.1.4" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeRefactoring.Testing" Version="1.1.4" />
+    <!-- The analyzers whose diagnostics DisposableOwnershipSuppressor suppresses; the tests run them for real. -->
+    <PackageVersion Include="IDisposableAnalyzers" Version="4.0.8" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101" />
   </ItemGroup>
   <ItemGroup Label="Transient Test Dependencies">
     <PackageVersion Include="Nuget.Packaging" Version="8.0.0" />
