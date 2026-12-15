@@ -9,7 +9,7 @@ The sections are ordered newest first.
 
 ## Within the 4.x line
 
-* **4.1.0 (Funcky.Analyzers 3.1.0):** with `ReferenceHandler.Preserve`, the JSON converters of `Option`, `Result` and
+* **4.1.0:** with `ReferenceHandler.Preserve`, the JSON converters of `Option`, `Result` and
   `Either` throw a `NotSupportedException` for a payload that would carry reference metadata: an object, a collection,
   a struct with members or an `object`. They used to write `$id` values that repeated ids of the enclosing document,
   so the JSON could not be read back. Payloads with a converter of their own, such as numbers, strings and dates, keep
