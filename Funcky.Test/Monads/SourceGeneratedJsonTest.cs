@@ -46,13 +46,27 @@ public sealed partial class SourceGeneratedJsonTest
         Assert.Some(5, JsonSerializer.Deserialize<Option<int>>("5", SourceGeneratedOnly));
     }
 
+    [Fact]
+    public void RoundTripsValidationAndNonEmptyThroughTheContext()
+    {
+        var booking = new Booking(Seats: Validation<string, int>.Invalid(NonEmpty.Create("sold out", "too many")), Guests: NonEmpty.Create("Ann", "Bob"));
+
+        var json = JsonSerializer.Serialize(booking, MonadContext.Default.Booking);
+
+        Assert.Equal("""{"Seats":{"Invalid":["sold out","too many"]},"Guests":["Ann","Bob"]}""", json);
+        Assert.Equal(booking, JsonSerializer.Deserialize(json, MonadContext.Default.Booking));
+    }
+
     internal sealed record Order(string Note, Option<int> Discount, Either<string, int> Customer, Result<int> Total);
+
+    internal sealed record Booking(Validation<string, int> Seats, NonEmpty<string> Guests);
 
 #if !JSON_CONVERTER_OPEN_GENERIC
     // Below .NET 11 the monads carry no converter; closed converter types keep the context free of runtime generics.
-    [JsonSourceGenerationOptions(Converters = [typeof(OptionJsonConverter<int>), typeof(EitherJsonConverter<string, int>), typeof(ResultJsonConverter<int>)])]
+    [JsonSourceGenerationOptions(Converters = [typeof(OptionJsonConverter<int>), typeof(EitherJsonConverter<string, int>), typeof(ResultJsonConverter<int>), typeof(ValidationJsonConverter<string, int>), typeof(NonEmptyJsonConverter<string>)])]
 #endif
     [JsonSerializable(typeof(Order))]
+    [JsonSerializable(typeof(Booking))]
     [JsonSerializable(typeof(Option<int>))]
     [JsonSerializable(typeof(Result<int>))]
     [JsonSerializable(typeof(int))]

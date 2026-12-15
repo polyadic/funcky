@@ -4,6 +4,38 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased: Funcky 4.1.0
 
+* New: the built-in analyzers suppress the false positives of CA2000 and
+  [IDisposableAnalyzers](https://github.com/DotNetAnalyzers/IDisposableAnalyzers) (`IDISP001`, `IDISP004`, `IDISP005`,
+  `IDISP007`) when a disposable is handed to an `Option`, `Result`, `Either` or `Validation`, e.g.
+  `Option.Some(File.OpenRead(path))`, or disposed with `using` in its `Match`/`Switch`. See
+  [suppressions](https://polyadic.github.io/funcky/analyzer-rules/analyzer-rules.html#suppressions).
+* New: query syntax and `SelectMany` over `Task<Option<T>>`, `Task<Result<T>>` and `Task<Either<TLeft, T>>` and their
+  `ValueTask` twins, mixing asynchronous and synchronous steps: `from id in FindIdAsync(email) from c in LoadAsync(id)
+  select c`. A query may also start with a plain `Option`, `Result` or `Either` and continue with a `Task`. On frameworks
+  older than .NET 10 they are in Funcky.Async (2.1.0). See
+  [chaining tasks](https://polyadic.github.io/funcky/book/async.html#chaining-tasks-of-an-option-result-or-either).
+* New: `Trampoline<T>` for deep recursion without a `StackOverflowException`: return `Trampoline.Call(() => Recurse(…))`
+  instead of recursing, end with `Trampoline.Done(value)` and execute with `Run()`, which loops with a constant stack depth.
+  `Select`, `SelectMany` and query syntax make recursion that is not a tail call (`fib(n - 1) + fib(n - 2)`) stack-safe
+  too. See the [trampoline chapter](https://polyadic.github.io/funcky/book/trampoline.html), also for its cost.
+* New (Funcky.Xunit 3.1.0, Funcky.Xunit.v3 2.1.0): `Assert.Valid(expected, validation)` and `Assert.Valid(validation)`,
+  `Assert.Invalid([errors…], validation)` and `Assert.Invalid(validation)` for `Validation<TError, T>`; a failure lists
+  all errors. Funcky.Xunit.v3 registers a serializer for `Validation`, so it works as theory data with per-row discovery.
+  Funcky gains the marker interface `IValidation` for it, like `IOption` and `IEither`.
+* Fix (.NET 8 and newer): the JSON converters of `Option`, `Result` and `Either` no longer flush a stream-backed
+  `Utf8JsonWriter` once per payload; a list of a hundred options written through a writer over a stream now flushes it as
+  often as a single one. The payload is written by its converter directly where that is equivalent; an `object` or
+  polymorphic payload, and a number whose contract or options write it as a string, still go through the serializer.
+* Breaking (fix): with `ReferenceHandler.Preserve`, the converters of `Option`, `Result` and `Either` throw a
+  `NotSupportedException` for a payload that would carry reference metadata: an object, a collection, a struct with
+  members or an `object`. They used to write `$id` values that repeated ids of the enclosing document, which cannot be
+  read back. Payloads with a converter of their own, such as numbers, strings and dates, keep working, as does
+  `ReferenceHandler.IgnoreCycles` on .NET 8 and newer; the netstandard assets treat every reference handler as
+  preserving. See [serializing an Option](https://polyadic.github.io/funcky/book/option.html#serializing-to-json).
+* New: JSON support for `Validation<TError, TValid>` (`{"Valid":…}` or `{"Invalid":[…]}`, the `Either` shape with an array of
+  errors) and `NonEmpty<T>` (a JSON array; an empty one is rejected). On .NET 11 both carry their converter; on older
+  frameworks register `ValidationJsonConverter` and `NonEmptyJsonConverter`, or the closed generic converters in a source
+  generated context, like the converters of `Option`, `Result` and `Either`.
 * New (Funcky.Analyzers 3.1.0): [λ1019](https://polyadic.github.io/funcky/analyzer-rules/λ1019.html) reports a discarded call or
   object creation that returns an `Option`, `Result`, `Either` or `Validation` of something disposable, e.g.
   `_ = Option.Some(File.OpenRead(path));`: nothing disposes the value, and the disposal analyzers do not see it. The

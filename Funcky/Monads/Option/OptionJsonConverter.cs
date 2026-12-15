@@ -28,12 +28,18 @@ public sealed class OptionJsonConverter<TItem> : JsonConverter<Option<TItem>>
     where TItem : notnull
 {
     public override Option<TItem> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        => reader.TokenType is JsonTokenType.Null
+    {
+        JsonReferences.ThrowIfPreservingReferencesOf<TItem>(options, typeToConvert);
+        return reader.TokenType is JsonTokenType.Null
             ? Option<TItem>.None
             : JsonPayload<TItem>.Read(ref reader, typeToConvert, options);
+    }
 
     public override void Write(Utf8JsonWriter writer, Option<TItem> value, JsonSerializerOptions options)
-        => value.Switch(
+    {
+        JsonReferences.ThrowIfPreservingReferencesOf<TItem>(options, typeof(Option<TItem>));
+        value.Switch(
             none: writer.WriteNullValue,
             some: item => JsonPayload<TItem>.Write(writer, item, options));
+    }
 }

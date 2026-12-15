@@ -39,6 +39,7 @@ public sealed class ResultJsonConverter<TValidResult> : JsonConverter<Result<TVa
 
     public override Result<TValidResult> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
+        JsonReferences.ThrowIfPreservingReferencesOf<TValidResult>(options, typeToConvert);
         var name = JsonCase.ReadCaseName(ref reader, typeToConvert);
         var result = JsonCase.Is(name, OkName, options)
             ? Result.Ok(JsonPayload<TValidResult>.Read(ref reader, typeToConvert, options))
@@ -51,6 +52,7 @@ public sealed class ResultJsonConverter<TValidResult> : JsonConverter<Result<TVa
 
     public override void Write(Utf8JsonWriter writer, Result<TValidResult> value, JsonSerializerOptions options)
     {
+        JsonReferences.ThrowIfPreservingReferencesOf<TValidResult>(options, typeof(Result<TValidResult>));
         writer.WriteStartObject();
         value.Switch(
             error: error =>

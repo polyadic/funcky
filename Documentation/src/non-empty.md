@@ -82,3 +82,24 @@ as dictionary keys, and lets tests compare them with `Assert.Equal`.
 
 On .NET 8 and newer, `NonEmpty<T>` is a [semigroup](./semigroups-and-monoids.md): `first.Combine(second)`
 concatenates two sequences, and `Fold()` combines a `NonEmpty` of semigroup values without needing an empty value.
+
+## Serializing to JSON
+
+A non-empty sequence is a JSON array. System.Text.Json already writes it as one, because it is an `IReadOnlyList<T>`;
+reading it back needs the converter, which rejects an empty array with a `JsonException`. On .NET 11 nothing has to be
+registered; on older frameworks register `NonEmptyJsonConverter` (or `NonEmptyJsonConverter<T>` in a source generated
+context), as described for [Option](./option.md#serializing-to-json).
+
+```cs
+JsonSerializer.Serialize(NonEmpty.Create(1, 2, 3));            // [1,2,3]
+JsonSerializer.Deserialize<NonEmpty<int>>("[]");               // throws JsonException
+```
+
+Like any other reference type, a JSON `null` reads as a `null` reference, so a `NonEmpty<T>?` property can be absent;
+`JsonSerializerOptions.RespectNullableAnnotations` rejects it where the type says it cannot be.
+
+Because a converter handles it, System.Text.Json treats a `NonEmpty<T>` property like any other converted value, not like a
+collection, in two settings: `IgnoreReadOnlyProperties` skips a get-only `NonEmpty<T>` property (a get-only `List<T>` would be
+written), and `[JsonNumberHandling]` on a `NonEmpty<int>` property is not supported. The options-level `NumberHandling` applies
+to the elements. `ReferenceHandler.Preserve` is rejected with a `NotSupportedException`, because the elements are serialized in a
+call of their own and the references could not be preserved across it; `ReferenceHandler.IgnoreCycles` works on .NET 8 and newer.
