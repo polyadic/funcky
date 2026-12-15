@@ -2587,3 +2587,215 @@ static Funcky.Monads.Some<TItem>.operator ==(Funcky.Monads.Some<TItem> left, Fun
 Funcky.Monads.Either<TLeft, TRight>.DownCast<TResult>(System.Func<TLeft>! failedCast) -> Funcky.Monads.Either<TLeft, TResult>
 Funcky.Monads.Option<TItem>.DownCast<TResult>() -> Funcky.Monads.Option<TResult>
 Funcky.Monads.Result<TValidResult>.DownCast<TResult>() -> Funcky.Monads.Result<TResult>
+Funcky.Extensions.AsyncEnumerableExtensions.extension<TSource>(System.Collections.Generic.IAsyncEnumerable<TSource>!).ToNonEmptyOrNoneAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>>
+Funcky.Extensions.EnumerableExtensions.extension<TSource>(System.Collections.Generic.IEnumerable<TSource>!).ToNonEmptyOrNone() -> Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>
+Funcky.Monads.EitherExtensions.extension<TException, TRight>(Funcky.Monads.Either<TException!, TRight>)
+Funcky.Monads.EitherExtensions.extension<TException, TRight>(Funcky.Monads.Either<TException!, TRight>).ToResult() -> Funcky.Monads.Result<TRight>
+Funcky.Monads.Option<TItem>.ToResult(System.Exception! error) -> Funcky.Monads.Result<TItem>
+Funcky.Monads.Option<TItem>.ToResult(System.Func<System.Exception!>! error) -> Funcky.Monads.Result<TItem>
+Funcky.Monads.Result<TValidResult>.ErrorOrNone() -> Funcky.Monads.Option<System.Exception!>
+Funcky.Monads.Result<TValidResult>.OkOrNone() -> Funcky.Monads.Option<TValidResult>
+Funcky.Monads.Result<TValidResult>.ToEither() -> Funcky.Monads.Either<System.Exception!, TValidResult>
+Funcky.NonEmpty
+Funcky.NonEmpty<T>
+Funcky.NonEmpty<T>.Aggregate(System.Func<T, T, T>! func) -> T
+Funcky.NonEmpty<T>.Append(T element) -> Funcky.NonEmpty<T>!
+Funcky.NonEmpty<T>.Concat(System.Collections.Generic.IEnumerable<T>! second) -> Funcky.NonEmpty<T>!
+Funcky.NonEmpty<T>.Count.get -> int
+Funcky.NonEmpty<T>.Equals(Funcky.NonEmpty<T>? other) -> bool
+Funcky.NonEmpty<T>.First() -> T
+Funcky.NonEmpty<T>.GetEnumerator() -> System.Collections.Generic.IEnumerator<T>!
+Funcky.NonEmpty<T>.Head.get -> T
+Funcky.NonEmpty<T>.Last() -> T
+Funcky.NonEmpty<T>.Max() -> T
+Funcky.NonEmpty<T>.MaxBy<TKey>(System.Func<T, TKey>! keySelector) -> T
+Funcky.NonEmpty<T>.Min() -> T
+Funcky.NonEmpty<T>.MinBy<TKey>(System.Func<T, TKey>! keySelector) -> T
+Funcky.NonEmpty<T>.Prepend(T element) -> Funcky.NonEmpty<T>!
+Funcky.NonEmpty<T>.Select<TResult>(System.Func<T, TResult>! selector) -> Funcky.NonEmpty<TResult>!
+Funcky.NonEmpty<T>.SelectMany<TCollection, TResult>(System.Func<T, Funcky.NonEmpty<TCollection>!>! collectionSelector, System.Func<T, TCollection, TResult>! resultSelector) -> Funcky.NonEmpty<TResult>!
+Funcky.NonEmpty<T>.SelectMany<TResult>(System.Func<T, Funcky.NonEmpty<TResult>!>! selector) -> Funcky.NonEmpty<TResult>!
+Funcky.NonEmpty<T>.Tail.get -> System.Collections.Generic.IReadOnlyList<T>!
+Funcky.NonEmpty<T>.this[int index].get -> T
+override Funcky.NonEmpty<T>.Equals(object? obj) -> bool
+override Funcky.NonEmpty<T>.GetHashCode() -> int
+static Funcky.Extensions.AsyncEnumerableExtensions.ToNonEmptyOrNoneAsync<TSource>(this System.Collections.Generic.IAsyncEnumerable<TSource>! source, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>>
+static Funcky.Extensions.EnumerableExtensions.ToNonEmptyOrNone<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> Funcky.Monads.Option<Funcky.NonEmpty<TSource>!>
+static Funcky.Monads.EitherExtensions.ToResult<TException, TRight>(this Funcky.Monads.Either<TException!, TRight> either) -> Funcky.Monads.Result<TRight>
+static Funcky.NonEmpty.Create<T>(T head, System.Collections.Generic.IEnumerable<T>! tail) -> Funcky.NonEmpty<T>!
+static Funcky.NonEmpty.Create<T>(T head, params T[]! tail) -> Funcky.NonEmpty<T>!
+static Funcky.NonEmpty<T>.operator !=(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<T>? right) -> bool
+static Funcky.NonEmpty<T>.operator ==(Funcky.NonEmpty<T>? left, Funcky.NonEmpty<T>? right) -> bool
+Funcky.Extensions.EnumerableExtensions.extension<TItem>(System.Collections.Generic.IEnumerable<Funcky.Monads.Option<TItem>>!)
+Funcky.Extensions.EnumerableExtensions.extension<TItem>(System.Collections.Generic.IEnumerable<Funcky.Monads.Option<TItem>>!).Fold() -> Funcky.Monads.Option<TItem>
+Funcky.Extensions.EnumerableExtensions.extension<TSource>(Funcky.NonEmpty<TSource>!)
+Funcky.Extensions.EnumerableExtensions.extension<TSource>(Funcky.NonEmpty<TSource>!).Fold() -> TSource
+Funcky.Extensions.EnumerableExtensions.extension<TSource>(System.Collections.Generic.IEnumerable<TSource>!).Fold() -> TSource
+Funcky.IMonoid<TSelf>
+Funcky.IMonoid<TSelf>.Empty.get -> TSelf
+Funcky.ISemigroup<TSelf>
+Funcky.ISemigroup<TSelf>.Combine(TSelf left, TSelf right) -> TSelf
+Funcky.Monads.OptionExtensions.extension<TItem>(Funcky.Monads.Option<TItem>).Combine(Funcky.Monads.Option<TItem> other) -> Funcky.Monads.Option<TItem>
+Funcky.SemigroupExtensions
+Funcky.SemigroupExtensions.extension<TSelf>(TSelf)
+Funcky.SemigroupExtensions.extension<TSelf>(TSelf).Combine(TSelf right) -> TSelf
+static Funcky.Extensions.EnumerableExtensions.Fold<TItem>(this System.Collections.Generic.IEnumerable<Funcky.Monads.Option<TItem>>! source) -> Funcky.Monads.Option<TItem>
+static Funcky.Extensions.EnumerableExtensions.Fold<TSource>(this Funcky.NonEmpty<TSource>! source) -> TSource
+static Funcky.Extensions.EnumerableExtensions.Fold<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> TSource
+static Funcky.Monads.OptionExtensions.Combine<TItem>(this Funcky.Monads.Option<TItem> option, Funcky.Monads.Option<TItem> other) -> Funcky.Monads.Option<TItem>
+static Funcky.SemigroupExtensions.Combine<TSelf>(this TSelf left, TSelf right) -> TSelf
+Funcky.Extensions.EnumerableExtensions.extension<TError, TSource>(System.Collections.Generic.IEnumerable<Funcky.Monads.Validation<TError, TSource>>!)
+Funcky.Extensions.EnumerableExtensions.extension<TError, TSource>(System.Collections.Generic.IEnumerable<Funcky.Monads.Validation<TError, TSource>>!).Sequence() -> Funcky.Monads.Validation<TError, System.Collections.Generic.IReadOnlyList<TSource>!>
+Funcky.Monads.EitherExtensions.extension<TLeft, TRight>(Funcky.Monads.Either<TLeft, TRight>).ToValidation() -> Funcky.Monads.Validation<TLeft, TRight>
+static Funcky.Monads.EitherExtensions.ToValidation<TLeft, TRight>(this Funcky.Monads.Either<TLeft, TRight> either) -> Funcky.Monads.Validation<TLeft, TRight>
+Funcky.Monads.Invalid<TError>
+Funcky.Monads.Invalid<TError>.Deconstruct(out Funcky.NonEmpty<TError>! errors) -> void
+Funcky.Monads.Invalid<TError>.Equals(Funcky.Monads.Invalid<TError> other) -> bool
+Funcky.Monads.Invalid<TError>.Errors.get -> Funcky.NonEmpty<TError>!
+Funcky.Monads.Invalid<TError>.Invalid() -> void
+Funcky.Monads.Invalid<TError>.Invalid(Funcky.NonEmpty<TError>! errors) -> void
+Funcky.Monads.Valid<TValid>
+Funcky.Monads.Valid<TValid>.Deconstruct(out TValid value) -> void
+Funcky.Monads.Valid<TValid>.Equals(Funcky.Monads.Valid<TValid> other) -> bool
+Funcky.Monads.Valid<TValid>.Valid() -> void
+Funcky.Monads.Valid<TValid>.Valid(TValid value) -> void
+Funcky.Monads.Valid<TValid>.Value.get -> TValid
+Funcky.Monads.Validation
+Funcky.Monads.Validation<TError, TValid>
+Funcky.Monads.Validation<TError, TValid>.Equals(Funcky.Monads.Validation<TError, TValid> other) -> bool
+Funcky.Monads.Validation<TError, TValid>.ErrorsOrNone() -> Funcky.Monads.Option<Funcky.NonEmpty<TError>!>
+Funcky.Monads.Validation<TError, TValid>.GetOrElse(System.Func<Funcky.NonEmpty<TError>!, TValid>! fallback) -> TValid
+Funcky.Monads.Validation<TError, TValid>.GetOrElse(TValid fallback) -> TValid
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.Create(Funcky.Monads.Invalid<TError> invalid) -> Funcky.Monads.Validation<TError, TValid>
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.Create(Funcky.Monads.Valid<TValid> valid) -> Funcky.Monads.Validation<TError, TValid>
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.HasValue.get -> bool
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.TryGetValue(out Funcky.Monads.Invalid<TError> invalid) -> bool
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.TryGetValue(out Funcky.Monads.Valid<TValid> valid) -> bool
+Funcky.Monads.Validation<TError, TValid>.IUnionMembers.Value.get -> object?
+Funcky.Monads.Validation<TError, TValid>.Inspect(System.Action<TValid>! inspector) -> Funcky.Monads.Validation<TError, TValid>
+Funcky.Monads.Validation<TError, TValid>.InspectErrors(System.Action<Funcky.NonEmpty<TError>!>! inspector) -> Funcky.Monads.Validation<TError, TValid>
+Funcky.Monads.Validation<TError, TValid>.Match<TMatchResult>(System.Func<Funcky.NonEmpty<TError>!, TMatchResult>! invalid, System.Func<TValid, TMatchResult>! valid) -> TMatchResult
+Funcky.Monads.Validation<TError, TValid>.Select<TResult>(System.Func<TValid, TResult>! selector) -> Funcky.Monads.Validation<TError, TResult>
+Funcky.Monads.Validation<TError, TValid>.SelectErrors<TResult>(System.Func<TError, TResult>! selector) -> Funcky.Monads.Validation<TResult, TValid>
+Funcky.Monads.Validation<TError, TValid>.Switch(System.Action<Funcky.NonEmpty<TError>!>! invalid, System.Action<TValid>! valid) -> void
+Funcky.Monads.Validation<TError, TValid>.Then<TResult>(System.Func<TValid, Funcky.Monads.Validation<TError, TResult>>! next) -> Funcky.Monads.Validation<TError, TResult>
+Funcky.Monads.Validation<TError, TValid>.ToEither() -> Funcky.Monads.Either<Funcky.NonEmpty<TError>!, TValid>
+Funcky.Monads.Validation<TError, TValid>.ValidOrNone() -> Funcky.Monads.Option<TValid>
+Funcky.Monads.Validation<TError, TValid>.Validation() -> void
+Funcky.Monads.Validation<TError, TValid>.Zip<TOther, TResult>(Funcky.Monads.Validation<TError, TOther> other, System.Func<TValid, TOther, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+Funcky.Monads.ValidationExtensions
+Funcky.Monads.ValidationExtensions.extension<TError, TValid>(Funcky.Monads.Validation<TError, TValid>)
+Funcky.Monads.ValidationExtensions.extension<TError, TValid>(Funcky.Monads.Validation<TError, TValid>).Zip<TOther>(Funcky.Monads.Validation<TError, TOther> other) -> Funcky.Monads.Validation<TError, (TValid First, TOther Second)>
+static Funcky.Monads.ValidationExtensions.Zip<TError, TValid, TOther>(this Funcky.Monads.Validation<TError, TValid> validation, Funcky.Monads.Validation<TError, TOther> other) -> Funcky.Monads.Validation<TError, (TValid First, TOther Second)>
+Funcky.Monads.Validation<TError>
+override Funcky.Monads.Invalid<TError>.Equals(object? obj) -> bool
+override Funcky.Monads.Invalid<TError>.GetHashCode() -> int
+override Funcky.Monads.Invalid<TError>.ToString() -> string!
+override Funcky.Monads.Valid<TValid>.Equals(object? obj) -> bool
+override Funcky.Monads.Valid<TValid>.GetHashCode() -> int
+override Funcky.Monads.Valid<TValid>.ToString() -> string!
+override Funcky.Monads.Validation<TError, TValid>.Equals(object? obj) -> bool
+override Funcky.Monads.Validation<TError, TValid>.GetHashCode() -> int
+override Funcky.Monads.Validation<TError, TValid>.ToString() -> string!
+static Funcky.Extensions.EnumerableExtensions.Sequence<TError, TSource>(this System.Collections.Generic.IEnumerable<Funcky.Monads.Validation<TError, TSource>>! source) -> Funcky.Monads.Validation<TError, System.Collections.Generic.IReadOnlyList<TSource>!>
+static Funcky.Extensions.EnumerableExtensions.Traverse<TSource, TError, TValid>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, Funcky.Monads.Validation<TError, TValid>>! selector) -> Funcky.Monads.Validation<TError, System.Collections.Generic.IReadOnlyList<TValid>!>
+static Funcky.Monads.Invalid<TError>.operator !=(Funcky.Monads.Invalid<TError> left, Funcky.Monads.Invalid<TError> right) -> bool
+static Funcky.Monads.Invalid<TError>.operator ==(Funcky.Monads.Invalid<TError> left, Funcky.Monads.Invalid<TError> right) -> bool
+static Funcky.Monads.OptionExtensions.ToValidation<TError, TValid>(this Funcky.Monads.Option<TValid> option, System.Func<TError>! error) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.OptionExtensions.ToValidation<TError, TValid>(this Funcky.Monads.Option<TValid> option, TError error) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Valid<TValid>.operator !=(Funcky.Monads.Valid<TValid> left, Funcky.Monads.Valid<TValid> right) -> bool
+static Funcky.Monads.Valid<TValid>.operator ==(Funcky.Monads.Valid<TValid> left, Funcky.Monads.Valid<TValid> right) -> bool
+static Funcky.Monads.Validation.Invalid<TError>(Funcky.NonEmpty<TError>! errors) -> Funcky.Monads.Invalid<TError>
+static Funcky.Monads.Validation.Invalid<TError>(TError error) -> Funcky.Monads.Invalid<TError>
+static Funcky.Monads.Validation.Valid<TValid>(TValid valid) -> Funcky.Monads.Valid<TValid>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, T4, T5, T6, T7, T8, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, Funcky.Monads.Validation<TError, T4> validation4, Funcky.Monads.Validation<TError, T5> validation5, Funcky.Monads.Validation<TError, T6> validation6, Funcky.Monads.Validation<TError, T7> validation7, Funcky.Monads.Validation<TError, T8> validation8, System.Func<T1, T2, T3, T4, T5, T6, T7, T8, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, T4, T5, T6, T7, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, Funcky.Monads.Validation<TError, T4> validation4, Funcky.Monads.Validation<TError, T5> validation5, Funcky.Monads.Validation<TError, T6> validation6, Funcky.Monads.Validation<TError, T7> validation7, System.Func<T1, T2, T3, T4, T5, T6, T7, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, T4, T5, T6, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, Funcky.Monads.Validation<TError, T4> validation4, Funcky.Monads.Validation<TError, T5> validation5, Funcky.Monads.Validation<TError, T6> validation6, System.Func<T1, T2, T3, T4, T5, T6, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, T4, T5, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, Funcky.Monads.Validation<TError, T4> validation4, Funcky.Monads.Validation<TError, T5> validation5, System.Func<T1, T2, T3, T4, T5, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, T4, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, Funcky.Monads.Validation<TError, T4> validation4, System.Func<T1, T2, T3, T4, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, T3, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, Funcky.Monads.Validation<TError, T3> validation3, System.Func<T1, T2, T3, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation.Zip<TError, T1, T2, TResult>(Funcky.Monads.Validation<TError, T1> validation1, Funcky.Monads.Validation<TError, T2> validation2, System.Func<T1, T2, TResult>! resultSelector) -> Funcky.Monads.Validation<TError, TResult>
+static Funcky.Monads.Validation<TError, TValid>.Invalid(Funcky.NonEmpty<TError>! errors) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.Invalid(TError error) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.Valid(TValid valid) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.implicit operator Funcky.Monads.Validation<TError, TValid>(Funcky.Monads.Invalid<TError> invalid) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.implicit operator Funcky.Monads.Validation<TError, TValid>(Funcky.Monads.Valid<TValid> valid) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.implicit operator Funcky.Monads.Validation<TError, TValid>(TValid valid) -> Funcky.Monads.Validation<TError, TValid>
+static Funcky.Monads.Validation<TError, TValid>.operator !=(Funcky.Monads.Validation<TError, TValid> left, Funcky.Monads.Validation<TError, TValid> right) -> bool
+static Funcky.Monads.Validation<TError, TValid>.operator ==(Funcky.Monads.Validation<TError, TValid> left, Funcky.Monads.Validation<TError, TValid> right) -> bool
+static Funcky.Monads.Validation<TError>.Return<TValid>(TValid valid) -> Funcky.Monads.Validation<TError, TValid>
+Funcky.Extensions.AsyncEnumerableExtensions.extension<TError, TSource>(System.Collections.Generic.IAsyncEnumerable<Funcky.Monads.Validation<TError, TSource>>!)
+Funcky.Extensions.AsyncEnumerableExtensions.extension<TError, TSource>(System.Collections.Generic.IAsyncEnumerable<Funcky.Monads.Validation<TError, TSource>>!).SequenceAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Validation<TError, System.Collections.Generic.IReadOnlyList<TSource>!>>
+static Funcky.Extensions.AsyncEnumerableExtensions.SequenceAsync<TError, TSource>(this System.Collections.Generic.IAsyncEnumerable<Funcky.Monads.Validation<TError, TSource>>! source, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Validation<TError, System.Collections.Generic.IReadOnlyList<TSource>!>>
+static Funcky.Extensions.AsyncEnumerableExtensions.TraverseAsync<TSource, TError, TValid>(this System.Collections.Generic.IAsyncEnumerable<TSource>! source, System.Func<TSource, Funcky.Monads.Validation<TError, TValid>>! selector, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Validation<TError, System.Collections.Generic.IReadOnlyList<TValid>!>>
+Funcky.RetryPolicies.ExponentialBackOffRetryPolicy.ExponentialBackOffRetryPolicy(int maxRetries, System.TimeSpan firstDelay, double factor) -> void
+Funcky.RetryPolicies.RetryPolicyExtensions
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!)
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithJitter(System.Random! random) -> Funcky.RetryPolicies.IRetryPolicy!
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithJitter(System.Random! random, double ratio) -> Funcky.RetryPolicies.IRetryPolicy!
+Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetryPolicy!).WithMaxDelay(System.TimeSpan maxDelay) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random, double ratio) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.RetryPolicies.RetryPolicyExtensions.WithMaxDelay(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.TimeSpan maxDelay) -> Funcky.RetryPolicies.IRetryPolicy!
+static Funcky.Monads.EitherAsyncExtensions.Select<TLeft, TRight, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TRight>>! source, System.Func<TRight, TResult>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TResult>>!
+static Funcky.Monads.EitherAsyncExtensions.Select<TLeft, TRight, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TRight>> source, System.Func<TRight, TResult>! selector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TResult>>
+static Funcky.Monads.EitherAsyncExtensions.SelectMany<TLeft, TRight, TEither, TResult>(this Funcky.Monads.Either<TLeft, TRight> either, System.Func<TRight, System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TEither>>!>! selector, System.Func<TRight, TEither, TResult>! resultSelector) -> System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TResult>>!
+static Funcky.Monads.EitherAsyncExtensions.SelectMany<TLeft, TRight, TEither, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TRight>>! source, System.Func<TRight, Funcky.Monads.Either<TLeft, TEither>>! selector, System.Func<TRight, TEither, TResult>! resultSelector) -> System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TResult>>!
+static Funcky.Monads.EitherAsyncExtensions.SelectMany<TLeft, TRight, TEither, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TRight>>! source, System.Func<TRight, System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TEither>>!>! selector, System.Func<TRight, TEither, TResult>! resultSelector) -> System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TResult>>!
+static Funcky.Monads.EitherAsyncExtensions.SelectMany<TLeft, TRight, TEither, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TRight>> source, System.Func<TRight, Funcky.Monads.Either<TLeft, TEither>>! selector, System.Func<TRight, TEither, TResult>! resultSelector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TResult>>
+static Funcky.Monads.EitherAsyncExtensions.SelectMany<TLeft, TRight, TEither, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TRight>> source, System.Func<TRight, System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TEither>>>! selector, System.Func<TRight, TEither, TResult>! resultSelector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TResult>>
+static Funcky.Monads.EitherAsyncExtensions.SelectMany<TLeft, TRight, TResult>(this Funcky.Monads.Either<TLeft, TRight> either, System.Func<TRight, System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TResult>>!>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TResult>>!
+static Funcky.Monads.EitherAsyncExtensions.SelectMany<TLeft, TRight, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TRight>>! source, System.Func<TRight, Funcky.Monads.Either<TLeft, TResult>>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TResult>>!
+static Funcky.Monads.EitherAsyncExtensions.SelectMany<TLeft, TRight, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TRight>>! source, System.Func<TRight, System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TResult>>!>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Either<TLeft, TResult>>!
+static Funcky.Monads.EitherAsyncExtensions.SelectMany<TLeft, TRight, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TRight>> source, System.Func<TRight, Funcky.Monads.Either<TLeft, TResult>>! selector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TResult>>
+static Funcky.Monads.EitherAsyncExtensions.SelectMany<TLeft, TRight, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TRight>> source, System.Func<TRight, System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TResult>>>! selector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Either<TLeft, TResult>>
+static Funcky.Monads.OptionAsyncExtensions.Select<TItem, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Option<TItem>>! source, System.Func<TItem, TResult>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Option<TResult>>!
+static Funcky.Monads.OptionAsyncExtensions.Select<TItem, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TItem>> source, System.Func<TItem, TResult>! selector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TResult>>
+static Funcky.Monads.OptionAsyncExtensions.SelectMany<TItem, TOption, TResult>(this Funcky.Monads.Option<TItem> option, System.Func<TItem, System.Threading.Tasks.Task<Funcky.Monads.Option<TOption>>!>! selector, System.Func<TItem, TOption, TResult>! resultSelector) -> System.Threading.Tasks.Task<Funcky.Monads.Option<TResult>>!
+static Funcky.Monads.OptionAsyncExtensions.SelectMany<TItem, TOption, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Option<TItem>>! source, System.Func<TItem, Funcky.Monads.Option<TOption>>! selector, System.Func<TItem, TOption, TResult>! resultSelector) -> System.Threading.Tasks.Task<Funcky.Monads.Option<TResult>>!
+static Funcky.Monads.OptionAsyncExtensions.SelectMany<TItem, TOption, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Option<TItem>>! source, System.Func<TItem, System.Threading.Tasks.Task<Funcky.Monads.Option<TOption>>!>! selector, System.Func<TItem, TOption, TResult>! resultSelector) -> System.Threading.Tasks.Task<Funcky.Monads.Option<TResult>>!
+static Funcky.Monads.OptionAsyncExtensions.SelectMany<TItem, TOption, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TItem>> source, System.Func<TItem, Funcky.Monads.Option<TOption>>! selector, System.Func<TItem, TOption, TResult>! resultSelector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TResult>>
+static Funcky.Monads.OptionAsyncExtensions.SelectMany<TItem, TOption, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TItem>> source, System.Func<TItem, System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TOption>>>! selector, System.Func<TItem, TOption, TResult>! resultSelector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TResult>>
+static Funcky.Monads.OptionAsyncExtensions.SelectMany<TItem, TResult>(this Funcky.Monads.Option<TItem> option, System.Func<TItem, System.Threading.Tasks.Task<Funcky.Monads.Option<TResult>>!>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Option<TResult>>!
+static Funcky.Monads.OptionAsyncExtensions.SelectMany<TItem, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Option<TItem>>! source, System.Func<TItem, Funcky.Monads.Option<TResult>>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Option<TResult>>!
+static Funcky.Monads.OptionAsyncExtensions.SelectMany<TItem, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Option<TItem>>! source, System.Func<TItem, System.Threading.Tasks.Task<Funcky.Monads.Option<TResult>>!>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Option<TResult>>!
+static Funcky.Monads.OptionAsyncExtensions.SelectMany<TItem, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TItem>> source, System.Func<TItem, Funcky.Monads.Option<TResult>>! selector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TResult>>
+static Funcky.Monads.OptionAsyncExtensions.SelectMany<TItem, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TItem>> source, System.Func<TItem, System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TResult>>>! selector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Option<TResult>>
+static Funcky.Monads.ResultAsyncExtensions.Select<TValidResult, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Result<TValidResult>>! source, System.Func<TValidResult, TResult>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Result<TResult>>!
+static Funcky.Monads.ResultAsyncExtensions.Select<TValidResult, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TValidResult>> source, System.Func<TValidResult, TResult>! selector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TResult>>
+static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TResult>(this Funcky.Monads.Result<TValidResult> result, System.Func<TValidResult, System.Threading.Tasks.Task<Funcky.Monads.Result<TResult>>!>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Result<TResult>>!
+static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Result<TValidResult>>! source, System.Func<TValidResult, Funcky.Monads.Result<TResult>>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Result<TResult>>!
+static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Result<TValidResult>>! source, System.Func<TValidResult, System.Threading.Tasks.Task<Funcky.Monads.Result<TResult>>!>! selector) -> System.Threading.Tasks.Task<Funcky.Monads.Result<TResult>>!
+static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TValidResult>> source, System.Func<TValidResult, Funcky.Monads.Result<TResult>>! selector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TResult>>
+static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TValidResult>> source, System.Func<TValidResult, System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TResult>>>! selector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TResult>>
+static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TSelectedResult, TResult>(this Funcky.Monads.Result<TValidResult> result, System.Func<TValidResult, System.Threading.Tasks.Task<Funcky.Monads.Result<TSelectedResult>>!>! selector, System.Func<TValidResult, TSelectedResult, TResult>! resultSelector) -> System.Threading.Tasks.Task<Funcky.Monads.Result<TResult>>!
+static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TSelectedResult, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Result<TValidResult>>! source, System.Func<TValidResult, Funcky.Monads.Result<TSelectedResult>>! selector, System.Func<TValidResult, TSelectedResult, TResult>! resultSelector) -> System.Threading.Tasks.Task<Funcky.Monads.Result<TResult>>!
+static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TSelectedResult, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Result<TValidResult>>! source, System.Func<TValidResult, System.Threading.Tasks.Task<Funcky.Monads.Result<TSelectedResult>>!>! selector, System.Func<TValidResult, TSelectedResult, TResult>! resultSelector) -> System.Threading.Tasks.Task<Funcky.Monads.Result<TResult>>!
+static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TSelectedResult, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TValidResult>> source, System.Func<TValidResult, Funcky.Monads.Result<TSelectedResult>>! selector, System.Func<TValidResult, TSelectedResult, TResult>! resultSelector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TResult>>
+static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TSelectedResult, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TValidResult>> source, System.Func<TValidResult, System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TSelectedResult>>>! selector, System.Func<TValidResult, TSelectedResult, TResult>! resultSelector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TResult>>
+Funcky.Monads.Trampoline
+Funcky.Monads.Trampoline<T>
+Funcky.Monads.Trampoline<T>.Run() -> T
+Funcky.Monads.Trampoline<T>.Select<TResult>(System.Func<T, TResult>! selector) -> Funcky.Monads.Trampoline<TResult>!
+Funcky.Monads.Trampoline<T>.SelectMany<TResult>(System.Func<T, Funcky.Monads.Trampoline<TResult>!>! selector) -> Funcky.Monads.Trampoline<TResult>!
+Funcky.Monads.Trampoline<T>.SelectMany<TSelected, TResult>(System.Func<T, Funcky.Monads.Trampoline<TSelected>!>! selector, System.Func<T, TSelected, TResult>! resultSelector) -> Funcky.Monads.Trampoline<TResult>!
+static Funcky.Monads.Trampoline.Call<T>(System.Func<Funcky.Monads.Trampoline<T>!>! next) -> Funcky.Monads.Trampoline<T>!
+static Funcky.Monads.Trampoline.Done<T>(T value) -> Funcky.Monads.Trampoline<T>!
+Funcky.Monads.IValidation
+Funcky.Monads.ValidationJsonConverter
+Funcky.Monads.ValidationJsonConverter.ValidationJsonConverter() -> void
+Funcky.Monads.ValidationJsonConverter<TError, TValid>
+Funcky.Monads.ValidationJsonConverter<TError, TValid>.ValidationJsonConverter() -> void
+Funcky.NonEmptyJsonConverter
+Funcky.NonEmptyJsonConverter.NonEmptyJsonConverter() -> void
+Funcky.NonEmptyJsonConverter<T>
+Funcky.NonEmptyJsonConverter<T>.NonEmptyJsonConverter() -> void
+override Funcky.Monads.ValidationJsonConverter.CanConvert(System.Type! typeToConvert) -> bool
+override Funcky.Monads.ValidationJsonConverter.CreateConverter(System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.Serialization.JsonConverter!
+override Funcky.Monads.ValidationJsonConverter<TError, TValid>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.Monads.Validation<TError, TValid>
+override Funcky.Monads.ValidationJsonConverter<TError, TValid>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.Monads.Validation<TError, TValid> value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Funcky.NonEmptyJsonConverter.CanConvert(System.Type! typeToConvert) -> bool
+override Funcky.NonEmptyJsonConverter.CreateConverter(System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> System.Text.Json.Serialization.JsonConverter!
+override Funcky.NonEmptyJsonConverter<T>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Funcky.NonEmpty<T>!
+override Funcky.NonEmptyJsonConverter<T>.Write(System.Text.Json.Utf8JsonWriter! writer, Funcky.NonEmpty<T>! value, System.Text.Json.JsonSerializerOptions! options) -> void

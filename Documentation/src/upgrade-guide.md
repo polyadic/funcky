@@ -7,6 +7,20 @@ build or change behaviour.
 
 The sections are ordered newest first.
 
+## Within the 4.x line
+
+* **4.1.0:** with `ReferenceHandler.Preserve`, the JSON converters of `Option`, `Result` and
+  `Either` throw a `NotSupportedException` for a payload that would carry reference metadata: an object, a collection,
+  a struct with members or an `object`. They used to write `$id` values that repeated ids of the enclosing document,
+  so the JSON could not be read back. Payloads with a converter of their own, such as numbers, strings and dates, keep
+  working. Use `ReferenceHandler.IgnoreCycles` (on .NET 8 and newer) or no reference handler for documents that
+  contain monads with such payloads; the netstandard assets treat every reference handler as preserving. See
+  [serializing an Option](./option.md#serializing-to-json).
+* **Funcky.Analyzers 3.1.0** adds the warning [λ1019](./analyzer-rules/λ1019.md) for a discarded monad that holds a
+  disposable, e.g. `_ = Option.Some(File.OpenRead(path));`. The built-in analyzers now suppress CA2000 and
+  IDisposableAnalyzers warnings where a disposable is handed to a monad, so `#pragma` or `[SuppressMessage]` entries
+  written for those false positives can go; see [suppressions](./analyzer-rules/analyzer-rules.md#suppressions).
+
 ## From 3.x to 4.0
 
 Funcky 4.0.0 ships together with Funcky.Async 2.0.0, Funcky.Xunit 3.0.0, Funcky.Xunit.v3 2.0.0, Funcky.Analyzers

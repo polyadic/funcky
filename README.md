@@ -34,7 +34,7 @@ types to **Funcky**, so a project can drop the reference once it targets .NET 10
 
 | Package | NuGet | Description |
 | --- | --- | --- |
-| **Funcky.Xunit** | [![NuGet Version](https://img.shields.io/nuget/v/Funcky.Xunit)](https://www.nuget.org/packages/Funcky.Xunit) | `Assert.Some`, `Assert.Ok`, … for xUnit.net 2.x: unpack `Option`, `Result` and `Either` in tests. |
+| **Funcky.Xunit** | [![NuGet Version](https://img.shields.io/nuget/v/Funcky.Xunit)](https://www.nuget.org/packages/Funcky.Xunit) | `Assert.Some`, `Assert.Ok`, … for xUnit.net 2.x: unpack the monads in tests. |
 | **Funcky.Xunit.v3** | [![NuGet Version](https://img.shields.io/nuget/v/Funcky.Xunit.v3)](https://www.nuget.org/packages/Funcky.Xunit.v3) | The same for xUnit.net 3.x, plus serializers to use the monads as theory data. |
 
 ### Interoperability
@@ -132,6 +132,10 @@ example from `option.Match(none: fallback, some: Identity)` to `option.GetOrElse
 
 ### … and more
 
+* `Validation` to collect every error of independent checks instead of stopping at the first, and `NonEmpty<T>`, a
+  sequence whose `First`, `Max` or `Aggregate` cannot throw.
+* `Trampoline` for stack-safe deep recursion, `ISemigroup` and `IMonoid` to combine values, conversions between the
+  monads, and query syntax over `Task<Option<T>>`, `Task<Result<T>>` and `Task<Either<L, R>>`.
 * `Reader` and `Lazy` monads, and `Unit` as a first-class "no value" type.
 * Functional helpers: `Identity`, `Compose`, `Curry`, `Flip`, predicate composition, and `Retry` with configurable retry policies.
 * «Constructors» for `IEnumerable`: `Enumerable.Return`, `Enumerable.Successors`, `Enumerable.Cycle`, etc.
