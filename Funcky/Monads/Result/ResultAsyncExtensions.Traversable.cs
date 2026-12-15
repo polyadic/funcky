@@ -3,7 +3,7 @@ using static Funcky.ValueTaskFactory;
 
 namespace Funcky.Monads;
 
-public static class ResultAsyncExtensions
+public static partial class ResultAsyncExtensions
 {
     [Pure]
     public static IAsyncEnumerable<Result<T>> Traverse<TValidResult, T>(

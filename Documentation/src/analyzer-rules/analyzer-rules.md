@@ -36,6 +36,21 @@ numbers of retired rules are not reused. The tables below are the authority on w
 | [λ1009](./λ1009.md) | Error | Do not use `default` to instantiate this type |
 | [λ1010](./λ1010.md) | Error | An option has either zero or one elements |
 
+### Suppressions
+
+The built-in analyzers also suppress diagnostics of other analyzers where Funcky knows them to be false positives. A
+suppressed diagnostic is not gone: the IDE and the build log still list it as suppressed, with the reason.
+
+| Suppressed | Since | Where |
+|------------|-------|-------|
+| `SA1129` (StyleCop) | 3.6.0 | `new T()` of a type that [λ1009](./λ1009.md) already forbids to create with `default`. |
+| `CA2000`, `IDISP001`, `IDISP004`, `IDISP005`, `IDISP007` ([IDisposableAnalyzers](https://github.com/DotNetAnalyzers/IDisposableAnalyzers)) | 4.1.0 | A disposable handed to an `Option`, `Result`, `Either` or `Validation` (a factory such as `Option.Some(File.OpenRead(path))`, the implicit conversion on `return`, a local of the monad type), and a value disposed with `using` in the monad's `Match` or `Switch`. |
+
+The disposal analyzers only see an ownership transfer into BCL types or into code they can read as source, so a
+packaged Funcky looks to them like a method that drops the disposable. The monad carries the disposable on, and
+whoever takes it out disposes it. A monad holding a disposable that is never taken out is a leak, which these analyzers
+do not report either way.
+
 ## Funcky.Analyzers
 
 | Rule | Severity | Title |
