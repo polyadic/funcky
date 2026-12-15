@@ -20,7 +20,7 @@ namespace Funcky.Monads;
 #if JSON_CONVERTER_OPEN_GENERIC
 [System.Text.Json.Serialization.JsonConverter(typeof(ValidationJsonConverter<,>))]
 #endif
-public readonly partial struct Validation<TError, TValid> : IEquatable<Validation<TError, TValid>>
+public readonly partial struct Validation<TError, TValid> : IEquatable<Validation<TError, TValid>>, IValidation
     where TError : notnull
     where TValid : notnull
 {
@@ -123,6 +123,10 @@ public readonly partial struct Validation<TError, TValid> : IEquatable<Validatio
             State.Invalid => $"Invalid({string.Join(", ", _errors!)})",
             _ => "Uninitialized",
         };
+
+    void IValidation.InternalImplementationOnly()
+    {
+    }
 
     [Pure]
     [UseWithArgumentNames]
