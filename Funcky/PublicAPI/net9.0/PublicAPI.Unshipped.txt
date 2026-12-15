@@ -144,3 +144,11 @@ Funcky.RetryPolicies.RetryPolicyExtensions.extension(Funcky.RetryPolicies.IRetry
 static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random) -> Funcky.RetryPolicies.IRetryPolicy!
 static Funcky.RetryPolicies.RetryPolicyExtensions.WithJitter(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.Random! random, double ratio) -> Funcky.RetryPolicies.IRetryPolicy!
 static Funcky.RetryPolicies.RetryPolicyExtensions.WithMaxDelay(this Funcky.RetryPolicies.IRetryPolicy! retryPolicy, System.TimeSpan maxDelay) -> Funcky.RetryPolicies.IRetryPolicy!
+Funcky.Monads.Trampoline
+Funcky.Monads.Trampoline<T>
+Funcky.Monads.Trampoline<T>.Run() -> T
+Funcky.Monads.Trampoline<T>.Select<TResult>(System.Func<T, TResult>! selector) -> Funcky.Monads.Trampoline<TResult>!
+Funcky.Monads.Trampoline<T>.SelectMany<TResult>(System.Func<T, Funcky.Monads.Trampoline<TResult>!>! selector) -> Funcky.Monads.Trampoline<TResult>!
+Funcky.Monads.Trampoline<T>.SelectMany<TSelected, TResult>(System.Func<T, Funcky.Monads.Trampoline<TSelected>!>! selector, System.Func<T, TSelected, TResult>! resultSelector) -> Funcky.Monads.Trampoline<TResult>!
+static Funcky.Monads.Trampoline.Call<T>(System.Func<Funcky.Monads.Trampoline<T>!>! next) -> Funcky.Monads.Trampoline<T>!
+static Funcky.Monads.Trampoline.Done<T>(T value) -> Funcky.Monads.Trampoline<T>!

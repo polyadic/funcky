@@ -16,6 +16,7 @@
 * [Validation](./validation.md)
 * [Reader Monad](./reader.md)
 * [Lazy Monad](./lazy.md)
+* [Trampoline](./trampoline.md)
 * [NonEmpty Sequences](./non-empty.md)
 * [Semigroups and Monoids](./semigroups-and-monoids.md)
 * [Functional Helpers](./functional-helpers/functional-helpers.md)

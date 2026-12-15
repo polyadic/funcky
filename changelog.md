@@ -14,6 +14,10 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   select c`. A query may also start with a plain `Option`, `Result` or `Either` and continue with a `Task`. On frameworks
   older than .NET 10 they are in Funcky.Async (2.1.0). See
   [chaining tasks](https://polyadic.github.io/funcky/book/async.html#chaining-tasks-of-an-option-result-or-either).
+* New: `Trampoline<T>` for deep recursion without a `StackOverflowException`: return `Trampoline.Call(() => Recurse(…))`
+  instead of recursing, end with `Trampoline.Done(value)` and execute with `Run()`, which loops with a constant stack depth.
+  `Select`, `SelectMany` and query syntax make recursion that is not a tail call (`fib(n - 1) + fib(n - 2)`) stack-safe
+  too. See the [trampoline chapter](https://polyadic.github.io/funcky/book/trampoline.html), also for its cost.
 * New: conversions between `Option`, `Result` and `Either`, so code no longer writes the `Match` by hand.
   `Option<T>.ToResult(exception)` and `ToResult(() => exception)` turn `None` into an error, like `ToEither` does for
   `Either`. `Result<T>.OkOrNone()` and `ErrorOrNone()` keep one side, like `LeftOrNone`/`RightOrNone` on `Either`.

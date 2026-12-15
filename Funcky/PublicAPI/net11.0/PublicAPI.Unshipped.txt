@@ -186,3 +186,11 @@ static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TSelectedRes
 static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TSelectedResult, TResult>(this System.Threading.Tasks.Task<Funcky.Monads.Result<TValidResult>>! source, System.Func<TValidResult, System.Threading.Tasks.Task<Funcky.Monads.Result<TSelectedResult>>!>! selector, System.Func<TValidResult, TSelectedResult, TResult>! resultSelector) -> System.Threading.Tasks.Task<Funcky.Monads.Result<TResult>>!
 static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TSelectedResult, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TValidResult>> source, System.Func<TValidResult, Funcky.Monads.Result<TSelectedResult>>! selector, System.Func<TValidResult, TSelectedResult, TResult>! resultSelector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TResult>>
 static Funcky.Monads.ResultAsyncExtensions.SelectMany<TValidResult, TSelectedResult, TResult>(this System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TValidResult>> source, System.Func<TValidResult, System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TSelectedResult>>>! selector, System.Func<TValidResult, TSelectedResult, TResult>! resultSelector) -> System.Threading.Tasks.ValueTask<Funcky.Monads.Result<TResult>>
+Funcky.Monads.Trampoline
+Funcky.Monads.Trampoline<T>
+Funcky.Monads.Trampoline<T>.Run() -> T
+Funcky.Monads.Trampoline<T>.Select<TResult>(System.Func<T, TResult>! selector) -> Funcky.Monads.Trampoline<TResult>!
+Funcky.Monads.Trampoline<T>.SelectMany<TResult>(System.Func<T, Funcky.Monads.Trampoline<TResult>!>! selector) -> Funcky.Monads.Trampoline<TResult>!
+Funcky.Monads.Trampoline<T>.SelectMany<TSelected, TResult>(System.Func<T, Funcky.Monads.Trampoline<TSelected>!>! selector, System.Func<T, TSelected, TResult>! resultSelector) -> Funcky.Monads.Trampoline<TResult>!
+static Funcky.Monads.Trampoline.Call<T>(System.Func<Funcky.Monads.Trampoline<T>!>! next) -> Funcky.Monads.Trampoline<T>!
+static Funcky.Monads.Trampoline.Done<T>(T value) -> Funcky.Monads.Trampoline<T>!
