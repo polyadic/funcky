@@ -22,6 +22,20 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `Assert.Invalid([errors…], validation)` and `Assert.Invalid(validation)` for `Validation<TError, T>`; a failure lists
   all errors. Funcky.Xunit.v3 registers a serializer for `Validation`, so it works as theory data with per-row discovery.
   Funcky gains the marker interface `IValidation` for it, like `IOption` and `IEither`.
+* Fix (.NET 8 and newer): the JSON converters of `Option`, `Result` and `Either` no longer flush a stream-backed
+  `Utf8JsonWriter` once per payload; a list of a hundred options written through a writer over a stream now flushes it as
+  often as a single one. The payload is written by its converter directly where that is equivalent; an `object` or
+  polymorphic payload, and a number whose contract or options write it as a string, still go through the serializer.
+* Breaking (fix): with `ReferenceHandler.Preserve`, the converters of `Option`, `Result` and `Either` throw a
+  `NotSupportedException` for a payload that would carry reference metadata: an object, a collection, a struct with
+  members or an `object`. They used to write `$id` values that repeated ids of the enclosing document, which cannot be
+  read back. Payloads with a converter of their own, such as numbers, strings and dates, keep working, as does
+  `ReferenceHandler.IgnoreCycles` on .NET 8 and newer; the netstandard assets treat every reference handler as
+  preserving. See [serializing an Option](https://polyadic.github.io/funcky/book/option.html#serializing-to-json).
+* New: JSON support for `Validation<TError, TValid>` (`{"Valid":…}` or `{"Invalid":[…]}`, the `Either` shape with an array of
+  errors) and `NonEmpty<T>` (a JSON array; an empty one is rejected). On .NET 11 both carry their converter; on older
+  frameworks register `ValidationJsonConverter` and `NonEmptyJsonConverter`, or the closed generic converters in a source
+  generated context, like the converters of `Option`, `Result` and `Either`.
 * New: conversions between `Option`, `Result` and `Either`, so code no longer writes the `Match` by hand.
   `Option<T>.ToResult(exception)` and `ToResult(() => exception)` turn `None` into an error, like `ToEither` does for
   `Either`. `Result<T>.OkOrNone()` and `ErrorOrNone()` keep one side, like `LeftOrNone`/`RightOrNone` on `Either`.
