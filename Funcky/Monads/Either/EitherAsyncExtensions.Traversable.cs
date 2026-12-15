@@ -3,7 +3,7 @@ using static Funcky.ValueTaskFactory;
 
 namespace Funcky.Monads;
 
-public static class EitherAsyncExtensions
+public static partial class EitherAsyncExtensions
 {
     [Pure]
     public static IAsyncEnumerable<Either<TLeft, T>> Traverse<TLeft, TRight, T>(

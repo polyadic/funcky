@@ -4,6 +4,11 @@ Funcky adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased: Funcky 4.1.0
 
+* New: query syntax and `SelectMany` over `Task<Option<T>>`, `Task<Result<T>>` and `Task<Either<TLeft, T>>` and their
+  `ValueTask` twins, mixing asynchronous and synchronous steps: `from id in FindIdAsync(email) from c in LoadAsync(id)
+  select c`. A query may also start with a plain `Option`, `Result` or `Either` and continue with a `Task`. On frameworks
+  older than .NET 10 they are in Funcky.Async (2.1.0). See
+  [chaining tasks](https://polyadic.github.io/funcky/book/async.html#chaining-tasks-of-an-option-result-or-either).
 * New: conversions between `Option`, `Result` and `Either`, so code no longer writes the `Match` by hand.
   `Option<T>.ToResult(exception)` and `ToResult(() => exception)` turn `None` into an error, like `ToEither` does for
   `Either`. `Result<T>.OkOrNone()` and `ErrorOrNone()` keep one side, like `LeftOrNone`/`RightOrNone` on `Either`.
