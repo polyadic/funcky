@@ -1,6 +1,6 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 #if JSON_SERIALIZER_OPTIONS_TRY_GET_TYPE_INFO
+using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 #endif
 
@@ -12,19 +12,21 @@ namespace Funcky.Internal;
 internal static class JsonPayload<T>
     where T : notnull
 {
-    /// <summary>Writes through the payload's converter: <c>JsonSerializer.Serialize</c> would flush the writer when it ends, which for a writer
-    /// over a stream is a stream flush per payload (#1116). The built-in number converters apply the options' <see cref="JsonNumberHandling"/>
-    /// only on the serializer's path, so with a number handling other than <see cref="JsonNumberHandling.Strict"/> the serializer still writes.</summary>
+    /// <summary>Writes through the payload's converter where that is equivalent to the serializer: <c>JsonSerializer.Serialize</c> flushes the
+    /// writer when it ends, which for a writer over a stream is a stream flush per payload (#1116). See <c>DirectConverter</c> for
+    /// where the serializer still writes.</summary>
     public static void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
     {
-        if (options.NumberHandling == JsonNumberHandling.Strict && Converter(options) is { } converter)
+#if JSON_SERIALIZER_OPTIONS_TRY_GET_TYPE_INFO
+        var typeInfo = TypeInfo(options);
+        if (DirectConverter(typeInfo, options) is { } converter)
         {
             converter.Write(writer, value, options);
-            return;
         }
-
-#if JSON_SERIALIZER_OPTIONS_TRY_GET_TYPE_INFO
-        JsonSerializer.Serialize(writer, value, TypeInfo(options));
+        else
+        {
+            JsonSerializer.Serialize(writer, value, typeInfo);
+        }
 #else
         JsonSerializer.Serialize(writer, value, options);
 #endif
@@ -42,16 +44,27 @@ internal static class JsonPayload<T>
         return value ?? throw new JsonException($"{typeToConvert} cannot hold null.");
     }
 
-    /// <summary>The converter the serializer would use for <typeparamref name="T"/>, or <see langword="null"/> when it is one for another type
-    /// (a converter of a base type, which only the serializer knows how to call).</summary>
-    private static JsonConverter<T>? Converter(JsonSerializerOptions options)
 #if JSON_SERIALIZER_OPTIONS_TRY_GET_TYPE_INFO
-        => options.GetTypeInfo(typeof(T)).Converter as JsonConverter<T>;
-#else
-        => options.GetConverter(typeof(T)) as JsonConverter<T>;
-#endif
+    /// <summary>The converter to call directly, or <see langword="null"/> where only the serializer writes the payload correctly:
+    /// <list type="bullet">
+    /// <item><c>object</c>, whose converter writes <c>{}</c>: the serializer dispatches on the runtime type;</item>
+    /// <item>a polymorphic contract, whose <c>$type</c> discriminator the serializer writes;</item>
+    /// <item>a type without a contract of its own (a number) whose effective number handling, from its contract or else the options,
+    /// changes how it is written: the built-in number converters apply it only on the serializer's path. Reading flags such as
+    /// <see cref="JsonNumberHandling.AllowReadingFromString"/> do not count;</item>
+    /// <item>a converter of another type (a base type's), which only the serializer can call.</item>
+    /// </list>
+    /// An object or collection contract applies its number handling itself, also when its converter is called directly.</summary>
+    private static JsonConverter<T>? DirectConverter(JsonTypeInfo<T> typeInfo, JsonSerializerOptions options)
+        => typeof(T) != typeof(object)
+            && typeInfo.PolymorphismOptions is null
+            && !(typeInfo.Kind is JsonTypeInfoKind.None && ChangesWrittenNumbers(typeInfo.NumberHandling ?? options.NumberHandling))
+                ? typeInfo.Converter as JsonConverter<T>
+                : null;
 
-#if JSON_SERIALIZER_OPTIONS_TRY_GET_TYPE_INFO
+    private static bool ChangesWrittenNumbers(JsonNumberHandling numberHandling)
+        => (numberHandling & (JsonNumberHandling.WriteAsString | JsonNumberHandling.AllowNamedFloatingPointLiterals)) != 0;
+
     private static JsonTypeInfo<T> TypeInfo(JsonSerializerOptions options)
         => (JsonTypeInfo<T>)options.GetTypeInfo(typeof(T));
 #endif

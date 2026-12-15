@@ -10,6 +10,9 @@ public sealed class JsonPayloadTest
 {
     private static readonly JsonSerializerOptions Options = JsonTestOptions.Default;
 
+    // The netstandard assets have no contract metadata to tell which payloads the converter can write directly, so they keep the
+    // serializer's path, and its flush, for every payload.
+#if JSON_SERIALIZER_OPTIONS_TRY_GET_TYPE_INFO
     [Fact]
     public void ManyOptionsFlushAStreamAsOftenAsOne()
         => Assert.Equal(
@@ -26,6 +29,7 @@ public sealed class JsonPayloadTest
             Flushes(new List<Result<int>> { Result.Ok(1) }),
             Flushes(Enumerable.Range(1, 100).Select(Result.Ok).ToList()));
     }
+#endif
 
     [Fact]
     public void TheOptionsNumberHandlingAppliesToThePayload()
@@ -59,6 +63,58 @@ public sealed class JsonPayloadTest
         Assert.Some(5, JsonSerializer.Deserialize<Option<int>>("5", options));
     }
 
+    [Fact]
+    public void AnObjectPayloadIsWrittenAsItsRuntimeType()
+    {
+        Assert.Equal("5", JsonSerializer.Serialize(Option.Some<object>(5), Options));
+        Assert.Equal("\"text\"", JsonSerializer.Serialize(Option.Some<object>("text"), Options));
+        Assert.Equal("""{"Right":{"Name":"Ann"}}""", JsonSerializer.Serialize(Either<string, object>.Right(new Person("Ann")), Options));
+        Assert.Equal("""{"Ok":{"Name":"Ann"}}""", JsonSerializer.Serialize(Result.Ok<object>(new Person("Ann")), Options));
+    }
+
+#if JSON_SERIALIZER_OPTIONS_TRY_GET_TYPE_INFO
+    [Fact]
+    public void ReadingFlagsOfTheNumberHandlingKeepTheFastPath()
+    {
+        var web = JsonTestOptions.Web;
+        Assert.Equal(
+            StreamFlushes.Count(writer => JsonSerializer.Serialize(writer, new List<Option<int>> { Option.Some(1) }, web)),
+            StreamFlushes.Count(writer => JsonSerializer.Serialize(writer, Enumerable.Range(1, 100).Select(Option.Some).ToList(), web)));
+    }
+#endif
+
+    [Fact]
+    public void PreservingReferencesIsRejectedForObjectAndForStructsWithMembers()
+    {
+        var options = Preserving();
+
+        Assert.Throws<NotSupportedException>(() => JsonSerializer.Serialize(Option.Some<object>(new Person("Ann")), options));
+        Assert.Throws<NotSupportedException>(() => JsonSerializer.Serialize(Option.Some(new Box(new Person("Ann"))), options));
+    }
+
+#if NET8_0_OR_GREATER
+    [Fact]
+    public void TheNumberHandlingOfThePayloadsContractApplies()
+    {
+        var resolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver();
+        resolver.Modifiers.Add(typeInfo =>
+        {
+            if (typeInfo.Type == typeof(int))
+            {
+                typeInfo.NumberHandling = JsonNumberHandling.WriteAsString;
+            }
+        });
+        var options = JsonTestOptions.WithConverters(new JsonSerializerOptions { TypeInfoResolver = resolver });
+
+        Assert.Equal(JsonSerializer.Serialize(5, options), JsonSerializer.Serialize(Option.Some(5), options));
+        Assert.Equal("\"5\"", JsonSerializer.Serialize(Option.Some(5), options));
+    }
+
+    [Fact]
+    public void APolymorphicPayloadKeepsItsDiscriminator()
+        => Assert.Equal("""{"$type":"dog","Name":"Rex"}""", JsonSerializer.Serialize(Option.Some<Animal>(new Dog("Rex")), Options));
+#endif
+
 #if NET6_0_OR_GREATER
     [Fact]
     public void IgnoringCyclesIsAllowed()
@@ -75,7 +131,17 @@ public sealed class JsonPayloadTest
     private static int Flushes<T>(T value)
         => StreamFlushes.Count(writer => JsonSerializer.Serialize(writer, value, Options));
 
+    private readonly record struct Box(Person Value);
+
     private sealed record Person(string Name);
 
     private sealed record Team(Option<Person> Lead);
+
+#if NET8_0_OR_GREATER
+    [JsonPolymorphic]
+    [JsonDerivedType(typeof(Dog), "dog")]
+    private abstract record Animal;
+
+    private sealed record Dog(string Name) : Animal;
+#endif
 }

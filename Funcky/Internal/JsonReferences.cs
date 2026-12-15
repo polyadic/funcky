@@ -35,13 +35,18 @@ internal static class JsonReferences
     private static bool IsPreserving(JsonSerializerOptions options)
         => options.ReferenceHandler is { } referenceHandler && !IgnoresCycles(referenceHandler);
 
-    /// <summary>Value types never get reference metadata. Neither do types with a converter of their own, such as a string, a number or a nested
-    /// Funcky monad, which checks its own payload.</summary>
+    /// <summary>Only a type with a converter of its own, such as a number, a string, a date or a nested Funcky monad (which checks its own payload),
+    /// is sure to write no reference metadata. An object or collection contract may, a struct too through its members, and <c>object</c>
+    /// through its runtime type. Without contract metadata (the netstandard assets) only well-known simple types are let through.</summary>
     private static bool CanCarryReferenceMetadata<TPayload>(JsonSerializerOptions options)
 #if JSON_SERIALIZER_OPTIONS_TRY_GET_TYPE_INFO
-        => !typeof(TPayload).IsValueType && options.GetTypeInfo(typeof(TPayload)).Kind is not JsonTypeInfoKind.None;
+        => typeof(TPayload) == typeof(object) || options.GetTypeInfo(typeof(TPayload)).Kind is not JsonTypeInfoKind.None;
 #else
-        => !typeof(TPayload).IsValueType && typeof(TPayload) != typeof(string);
+        => !IsSimple(typeof(TPayload));
+
+    private static bool IsSimple(Type type)
+        => type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal) || type == typeof(DateTime)
+            || type == typeof(DateTimeOffset) || type == typeof(TimeSpan) || type == typeof(Guid);
 #endif
 
     private static NotSupportedException NotSupported(Type typeToConvert)

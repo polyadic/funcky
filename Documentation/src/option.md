@@ -346,8 +346,8 @@ property instead.
 The payload is written by a converter call of its own, so `ReferenceHandler.Preserve` cannot keep track of references
 across it. Since Funcky 4.1.0 the converters of `Option`, `Result` and `Either` throw a `NotSupportedException` for a
 payload that would carry reference metadata (an object or a collection) instead of writing `$id` values that clash with
-the enclosing document. Payloads such as numbers, strings and structs, and `ReferenceHandler.IgnoreCycles` (on .NET 8
-and newer), keep working.
+the enclosing document: an object, a collection, a struct with members, or an `object` payload. Payloads with a converter
+of their own, such as numbers, strings and dates, and `ReferenceHandler.IgnoreCycles` (on .NET 8 and newer), keep working.
 
 ### 8. `TryGetValue`, only where the language forces you
 
