@@ -1,6 +1,7 @@
 # Funcky
 
 Funcky is a functional library for C# which encourages correct usage of the functional programming paradigm.
+Funcky's mission is to help with correctness through idiomatic C# in which invalid states are difficult to represent, failures difficult to ignore, and correct programs easy to compose.
 
 [![Build](https://github.com/polyadic/funcky/workflows/Build/badge.svg)](https://github.com/polyadic/funcky/actions?query=workflow%3ABuild)
 [![Documentation](https://img.shields.io/badge/documentation-stable-brightgreen)](https://polyadic.github.io/funcky/)
