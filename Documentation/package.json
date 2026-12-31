@@ -9,6 +9,6 @@
     "@swirly/renderer-node": "^0.22.0",
     "@swirly/theme-default-dark": "^0.22.0",
     "@swirly/theme-default-light": "^0.22.0",
-    "glob": "^15.0.2"
+    "glob": "^15.0.14"
   }
 }
